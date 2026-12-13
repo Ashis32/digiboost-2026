@@ -1594,7 +1594,7 @@ export class QuestGame {
                     <span class="quest-eyebrow quest-gold-border">Next Step for Your Brand</span>
                     <h3>Ready to Build Your Kingdom?</h3>
                     <p>Don't just visit the agency website. Turn attention into customers and rule your digital kingdom with DigiBoost.</p>
-                    <a href="../#contact" class="quest-btn quest-btn-gold quest-btn-glow">
+                    <a href="../contact/" class="quest-btn quest-btn-gold quest-btn-glow">
                         Get a Free Strategy Session <i class="fa-solid fa-crown"></i>
                     </a>
                 </div>

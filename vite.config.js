@@ -14,6 +14,11 @@ export default defineConfig(({ command }) => {
       rollupOptions: {
         input: {
           main: resolvePath('index.html'),
+          about: resolvePath('about/index.html'),
+          services: resolvePath('services/index.html'),
+          clientWorks: resolvePath('client-works/index.html'),
+          careers: resolvePath('careers/index.html'),
+          contact: resolvePath('contact/index.html'),
           crownQuest: resolvePath('digiboost-crown-quest/index.html')
         }
       }
