@@ -124,11 +124,43 @@
                     </div>
                 </div>
 
+                <!-- Standardized Growth Scale Parameter Switcher (Month 0 -> Month N) -->
+                <div class="growth-lens-bar" id="growth-lens-bar">
+                    <div class="growth-lens-info">
+                        <span class="growth-lens-dot" aria-hidden="true"></span>
+                        <span>Growth Scale Parameter <strong>(Month 0 &rarr; Month N)</strong></span>
+                    </div>
+                    <div class="growth-lens-pills" role="tablist" aria-label="Growth scale metric parameter">
+                        <button type="button" class="growth-lens-btn active" data-metric="followers" role="tab" aria-selected="true">
+                            <i class="fas fa-users"></i> Followers
+                        </button>
+                        <button type="button" class="growth-lens-btn" data-metric="reach" role="tab" aria-selected="false">
+                            <i class="fas fa-chart-area"></i> Monthly Reach
+                        </button>
+                        <button type="button" class="growth-lens-btn" data-metric="leads" role="tab" aria-selected="false">
+                            <i class="fas fa-bullseye"></i> Monthly Leads
+                        </button>
+                        <button type="button" class="growth-lens-btn" data-metric="engagement" role="tab" aria-selected="false">
+                            <i class="fas fa-bolt"></i> Engagement %
+                        </button>
+                    </div>
+                </div>
+
                 <div class="grid-3-col portfolio-grid" id="portfolio-grid">
-                    <!-- Client works will be dynamically rendered here by main.js -->
+                    <!-- Client works with Month 0 -> Month N growth scale cards rendered by main.js -->
                 </div>
             </div>
         </section>
+
+        <!-- Client Growth Scale Breakdown Modal -->
+        <div class="growth-modal-backdrop" id="growth-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="growth-modal-title">
+            <div class="growth-modal-dialog">
+                <button type="button" class="growth-modal-close" id="growth-modal-close" aria-label="Close growth breakdown">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div id="growth-modal-content"></div>
+            </div>
+        </div>
 
         <!-- Section 2: WORK SHOWCASE - THE STUFF WE’RE PROUD OF -->
         <section id="work-showcase" class="work-showcase-section section-block reveal">

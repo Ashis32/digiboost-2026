@@ -185,11 +185,118 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(updateSliderPosition, 100);
     }
 
-    // 6.5. Dynamic Portfolio Grid rendering and filtering
+    // 6.5. Dynamic Portfolio Grid with Standardized Month 0 -> Month N Growth Scale Telemetry
     const portfolioGrid = document.getElementById('portfolio-grid');
     const filterButtons = document.querySelectorAll('.filter-btn');
+    const lensButtons = document.querySelectorAll('.growth-lens-btn');
+    const growthModal = document.getElementById('growth-modal');
+    const growthModalContent = document.getElementById('growth-modal-content');
+    const growthModalClose = document.getElementById('growth-modal-close');
 
     if (portfolioGrid && filterButtons.length > 0) {
+        let activeFilter = 'all';
+        let activeMetric = 'followers';
+
+        const METRIC_META = {
+            followers: { label: 'Followers', short: 'Followers', unit: '', icon: 'fa-users', color: '#00f2fe' },
+            reach: { label: 'Monthly Reach', short: 'Reach', unit: '', icon: 'fa-chart-area', color: '#9ada00' },
+            leads: { label: 'Monthly Leads', short: 'Leads', unit: '/mo', icon: 'fa-bullseye', color: '#c084fc' },
+            engagement: { label: 'Engagement Rate', short: 'Eng.', unit: '%', icon: 'fa-bolt', color: '#00f2fe' }
+        };
+
+        const formatMetricValue = (val, metricKey) => {
+            if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
+            const num = Number(val);
+            if (metricKey === 'engagement') return `${num.toFixed(1)}%`;
+            if (num >= 1000000) return `${(num / 1000000).toFixed(num >= 10000000 ? 1 : 2).replace(/\.00$/, '')}M`;
+            if (num >= 10000) return `${(num / 1000).toFixed(0)}K`;
+            if (num >= 1000) return `${(num / 1000).toFixed(1).replace(/\.0$/, '')}K`;
+            return num.toLocaleString();
+        };
+
+        const formatGrowthBadge = (m0, mN) => {
+            if (!m0 || m0 <= 0) return mN > 0 ? `+${mN}` : '0%';
+            const ratio = mN / m0;
+            if (ratio >= 2.0) return `${ratio.toFixed(1)}×`;
+            const pct = Math.round(((mN - m0) / m0) * 100);
+            return `${pct >= 0 ? '+' : ''}${pct}%`;
+        };
+
+        const buildCurvePoints = (metricData, months = 6) => {
+            if (Array.isArray(metricData.curve) && metricData.curve.length >= 2) {
+                return metricData.curve.map(Number);
+            }
+            const steps = Math.max(4, Math.min(months, 12));
+            const m0 = Number(metricData.m0) || 0;
+            const mN = Number(metricData.mN) || m0;
+            const pts = [];
+            for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                // Smooth compounding growth curve from Month 0 -> Month N
+                const eased = Math.pow(t, 1.32);
+                pts.push(m0 + (mN - m0) * eased);
+            }
+            return pts;
+        };
+
+        const buildGrowthSvg = (points, color, uid, width = 280, height = 74, showDots = false) => {
+            const padX = 10;
+            const padTop = 12;
+            const padBottom = 10;
+            const usableW = width - padX * 2;
+            const usableH = height - padTop - padBottom;
+            const minV = Math.min(...points) * 0.85;
+            const maxV = Math.max(...points, minV + 1);
+            const range = Math.max(0.0001, maxV - minV);
+
+            const coords = points.map((v, i) => {
+                const x = padX + (i / (points.length - 1)) * usableW;
+                const y = padTop + usableH - ((v - minV) / range) * usableH;
+                return { x, y };
+            });
+
+            // Smooth cubic bezier path through points
+            let linePath = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
+            for (let i = 0; i < coords.length - 1; i++) {
+                const p0 = coords[i];
+                const p1 = coords[i + 1];
+                const cx = ((p0.x + p1.x) / 2).toFixed(1);
+                linePath += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+            }
+
+            const last = coords[coords.length - 1];
+            const first = coords[0];
+            const areaPath = `${linePath} L ${last.x.toFixed(1)} ${(height - padBottom).toFixed(1)} L ${first.x.toFixed(1)} ${(height - padBottom).toFixed(1)} Z`;
+
+            const milestoneDots = showDots
+                ? coords.map((c, idx) => `
+                    <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${idx === coords.length - 1 ? 5 : 3.2}"
+                        fill="${idx === coords.length - 1 ? color : '#071215'}" stroke="${color}" stroke-width="2" />
+                  `).join('')
+                : `
+                    <circle cx="${first.x.toFixed(1)}" cy="${first.y.toFixed(1)}" r="3.2" fill="#071215" stroke="${color}" stroke-width="2" />
+                    <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="7.5" fill="${color}" opacity="0.22" class="growth-end-pulse" />
+                    <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="4.2" fill="${color}" />
+                  `;
+
+            return `
+                <svg class="growth-spark-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="gfill-${uid}" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="${color}" stop-opacity="0.34" />
+                            <stop offset="100%" stop-color="${color}" stop-opacity="0.01" />
+                        </linearGradient>
+                    </defs>
+                    <line x1="${padX}" y1="${padTop}" x2="${width - padX}" y2="${padTop}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 4" />
+                    <line x1="${padX}" y1="${(height / 2).toFixed(1)}" x2="${width - padX}" y2="${(height / 2).toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 4" />
+                    <line x1="${padX}" y1="${height - padBottom}" x2="${width - padX}" y2="${height - padBottom}" stroke="rgba(255,255,255,0.09)" />
+                    <path d="${areaPath}" fill="url(#gfill-${uid})" />
+                    <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" class="growth-spark-line" pathLength="100" />
+                    ${milestoneDots}
+                </svg>
+            `;
+        };
+
         const getLogoUrl = (logoName) => {
             if (!logoName) return null;
             let cleaned = logoName.substring(0, logoName.lastIndexOf('.'));
@@ -201,43 +308,211 @@ document.addEventListener('DOMContentLoaded', () => {
             return brandLogos[path] || null;
         };
 
-        const renderWorks = (filterCategory = 'all') => {
+        const openGrowthModal = (work, initialMetric = activeMetric) => {
+            if (!growthModal || !growthModalContent) return;
+            const g = work.growth;
+            const logoUrl = getLogoUrl(work.logo);
+
+            const renderModalBody = (metricKey) => {
+                const meta = METRIC_META[metricKey];
+                const mData = g[metricKey];
+                const pts = buildCurvePoints(mData, g.months);
+                const badge = formatGrowthBadge(mData.m0, mData.mN);
+                const svg = buildGrowthSvg(pts, meta.color, `modal-${metricKey}`, 560, 175, true);
+
+                const paramRows = Object.keys(METRIC_META).map((key) => {
+                    const pm = METRIC_META[key];
+                    const d = g[key];
+                    const m0Ratio = d.mN > 0 ? Math.max(8, Math.min(92, (d.m0 / d.mN) * 100)) : 20;
+                    const delta = formatGrowthBadge(d.m0, d.mN);
+                    return `
+                        <button type="button" class="gm-param-card ${key === metricKey ? 'active' : ''}" data-modal-metric="${key}">
+                            <div class="gm-param-top">
+                                <span class="gm-param-label"><i class="fas ${pm.icon}"></i> ${pm.label}</span>
+                                <span class="gm-param-delta">${delta}</span>
+                            </div>
+                            <div class="gm-scale-bars">
+                                <div class="gm-bar-row">
+                                    <span>M0</span>
+                                    <div class="gm-bar-track"><div class="gm-bar-fill gm-bar-m0" style="width:${m0Ratio.toFixed(1)}%"></div></div>
+                                    <strong>${formatMetricValue(d.m0, key)}</strong>
+                                </div>
+                                <div class="gm-bar-row">
+                                    <span>M${g.months}</span>
+                                    <div class="gm-bar-track"><div class="gm-bar-fill gm-bar-mn" style="width:100%; background:${pm.color};"></div></div>
+                                    <strong>${formatMetricValue(d.mN, key)}</strong>
+                                </div>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+
+                const monthLabels = pts.map((_, i) => {
+                    const mIdx = Math.round((i / (pts.length - 1)) * g.months);
+                    return `<span>M${mIdx}</span>`;
+                }).join('');
+
+                growthModalContent.innerHTML = `
+                    <div class="gm-header">
+                        <div class="gm-brand-wrap">
+                            <div class="gm-logo-box">
+                                ${logoUrl ? `<img src="${logoUrl}" alt="${work.title} Logo" />` : `<span>${work.initials}</span>`}
+                            </div>
+                            <div>
+                                <span class="gm-sector">${work.sector}</span>
+                                <h3 id="growth-modal-title">${work.title}</h3>
+                            </div>
+                        </div>
+                        <span class="gm-timeline-pill"><i class="fas fa-clock"></i> Month 0 &rarr; Month ${g.months}</span>
+                    </div>
+
+                    <p class="gm-desc">${work.desc}</p>
+
+                    <div class="gm-hero-chart">
+                        <div class="gm-chart-header">
+                            <div>
+                                <span class="gm-chart-kicker">${meta.label} Trajectory</span>
+                                <div class="gm-chart-nums">
+                                    <span class="gm-num-m0">M0: ${formatMetricValue(mData.m0, metricKey)}</span>
+                                    <i class="fas fa-arrow-right"></i>
+                                    <span class="gm-num-mn" style="color:${meta.color};">M${g.months}: ${formatMetricValue(mData.mN, metricKey)}</span>
+                                </div>
+                            </div>
+                            <span class="gm-growth-pill" style="background:${meta.color};">${badge} Growth</span>
+                        </div>
+                        <div class="gm-svg-wrap">${svg}</div>
+                        <div class="gm-axis-labels">${monthLabels}</div>
+                    </div>
+
+                    <div class="gm-params-grid">
+                        ${paramRows}
+                    </div>
+                `;
+
+                growthModalContent.querySelectorAll('.gm-param-card').forEach(btn => {
+                    btn.addEventListener('click', () => renderModalBody(btn.dataset.modalMetric));
+                });
+            };
+
+            renderModalBody(initialMetric);
+            growthModal.classList.add('open');
+            growthModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        };
+
+        const closeGrowthModal = () => {
+            if (!growthModal) return;
+            growthModal.classList.remove('open');
+            growthModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        };
+
+        if (growthModal && growthModalClose) {
+            growthModalClose.addEventListener('click', closeGrowthModal);
+            growthModal.addEventListener('click', (e) => {
+                if (e.target === growthModal) closeGrowthModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && growthModal.classList.contains('open')) {
+                    closeGrowthModal();
+                }
+            });
+        }
+
+        const renderWorks = (filterCategory = activeFilter, metricKey = activeMetric) => {
             portfolioGrid.innerHTML = '';
-            
-            const filteredWorks = filterCategory === 'all' 
-                ? worksData 
+
+            const filteredWorks = filterCategory === 'all'
+                ? worksData
                 : worksData.filter(work => work.category === filterCategory);
 
+            const meta = METRIC_META[metricKey] || METRIC_META.followers;
+
             filteredWorks.forEach((work, index) => {
-                const card = document.createElement('div');
-                card.className = 'portfolio-card fade-in';
-                card.style.animationDelay = `${index * 0.03}s`;
+                const g = work.growth;
+                const mData = g[metricKey];
+                const badge = formatGrowthBadge(mData.m0, mData.mN);
+                const pts = buildCurvePoints(mData, g.months);
+                const svg = buildGrowthSvg(pts, meta.color, `${metricKey}-${index}`, 280, 74, false);
+                const logoUrl = getLogoUrl(work.logo);
+
+                const miniParamsHTML = Object.keys(METRIC_META).map((key) => {
+                    const pm = METRIC_META[key];
+                    const d = g[key];
+                    const m0Pct = d.mN > 0 ? Math.max(10, Math.min(88, (d.m0 / d.mN) * 100)) : 20;
+                    return `
+                        <div class="gt-mini-stat ${key === metricKey ? 'is-active' : ''}">
+                            <div class="gt-mini-head">
+                                <span>${pm.short}</span>
+                                <strong>${formatGrowthBadge(d.m0, d.mN)}</strong>
+                            </div>
+                            <div class="gt-mini-vals">${formatMetricValue(d.m0, key)} &rarr; ${formatMetricValue(d.mN, key)}</div>
+                            <div class="gt-mini-bar">
+                                <span class="gt-mini-m0" style="width:${m0Pct.toFixed(0)}%"></span>
+                                <span class="gt-mini-mn" style="background:${pm.color}"></span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
 
                 const tagsHTML = work.tags.map(tag => `<span>${tag}</span>`).join('');
-                
-                const logoUrl = getLogoUrl(work.logo);
-                const thumbnailHTML = logoUrl
-                    ? `<div class="project-thumbnail project-${work.category} has-logo">
-                           <img src="${logoUrl}" alt="${work.title} Logo" class="project-logo-img" />
-                       </div>`
-                    : `<div class="project-thumbnail project-${work.category}">
-                           ${work.initials}
-                       </div>`;
+
+                const card = document.createElement('article');
+                card.className = 'portfolio-card growth-telemetry-card fade-in';
+                card.style.animationDelay = `${Math.min(index, 12) * 0.03}s`;
 
                 card.innerHTML = `
-                    <div class="portfolio-image-wrapper">
-                        ${thumbnailHTML}
+                    <div class="gt-card-top">
+                        <div class="gt-brand-identity">
+                            <div class="gt-logo-badge project-${work.category}">
+                                ${logoUrl ? `<img src="${logoUrl}" alt="${work.title} Logo" />` : `<span>${work.initials}</span>`}
+                            </div>
+                            <div class="gt-brand-titles">
+                                <span class="project-category">${work.sector}</span>
+                                <h3>${work.title}</h3>
+                            </div>
+                        </div>
+                        <span class="gt-months-badge">M0 &rarr; M${g.months}</span>
                     </div>
-                    <div class="portfolio-info">
-                        <span class="project-category">${work.sector}</span>
-                        <h3>${work.title}</h3>
+
+                    <div class="gt-chart-panel">
+                        <div class="gt-chart-meta">
+                            <span class="gt-metric-name"><i class="fas ${meta.icon}" style="color:${meta.color}"></i> ${meta.label}</span>
+                            <span class="gt-growth-chip" style="--chip-color:${meta.color}">${badge}</span>
+                        </div>
+                        <div class="gt-svg-stage">
+                            ${svg}
+                        </div>
+                        <div class="gt-scale-readout">
+                            <div class="gt-point">
+                                <span class="gt-point-label">Month 0</span>
+                                <strong class="gt-point-val">${formatMetricValue(mData.m0, metricKey)}</strong>
+                            </div>
+                            <div class="gt-scale-arrow"><i class="fas fa-arrow-trend-up" style="color:${meta.color}"></i></div>
+                            <div class="gt-point gt-point-end">
+                                <span class="gt-point-label">Month ${g.months}</span>
+                                <strong class="gt-point-val" style="color:${meta.color}">${formatMetricValue(mData.mN, metricKey)}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="gt-mini-grid">
+                        ${miniParamsHTML}
+                    </div>
+
+                    <div class="gt-card-body">
                         <p>${work.desc}</p>
                         <div class="project-tech">
                             ${tagsHTML}
                         </div>
+                        <button type="button" class="gt-inspect-btn">
+                            <span>Full M0 &rarr; M${g.months} Scorecard</span>
+                            <i class="fas fa-up-right-from-square"></i>
+                        </button>
                     </div>
                 `;
 
+                card.querySelector('.gt-inspect-btn').addEventListener('click', () => openGrowthModal(work, activeMetric));
                 portfolioGrid.appendChild(card);
             });
         };
@@ -246,12 +521,26 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.addEventListener('click', () => {
                 filterButtons.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
+                activeFilter = btn.dataset.filter;
 
                 portfolioGrid.style.opacity = '0';
                 setTimeout(() => {
-                    renderWorks(btn.dataset.filter);
+                    renderWorks(activeFilter, activeMetric);
                     portfolioGrid.style.opacity = '1';
-                }, 150);
+                }, 140);
+            });
+        });
+
+        lensButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                lensButtons.forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-selected', 'false');
+                });
+                btn.classList.add('active');
+                btn.setAttribute('aria-selected', 'true');
+                activeMetric = btn.dataset.metric;
+                renderWorks(activeFilter, activeMetric);
             });
         });
 
@@ -478,6 +767,227 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         updateHScrollMetrics();
+    }
+
+    // 7.5. Sticky Right-to-Left Horizontal Scroll & 3D Flip/Tilt for Team Crew Section (About Page)
+    const teamSection = document.getElementById('team');
+    const teamViewport = document.getElementById('team-hscroll-viewport');
+    const teamTrack = document.getElementById('team-hscroll-track');
+    const teamProgressFill = document.getElementById('team-progress-fill');
+    const teamCurrentEl = document.getElementById('team-current');
+    const teamTotalEl = document.getElementById('team-total');
+
+    if (teamSection && teamViewport && teamTrack) {
+        const teamStage = teamSection.querySelector('.team-sticky-stage');
+        const crewCards = Array.from(teamTrack.querySelectorAll('.crew-card'));
+        const totalCrew = crewCards.length;
+
+        if (teamTotalEl) {
+            teamTotalEl.textContent = String(totalCrew).padStart(2, '0');
+        }
+
+        let teamMaxTranslate = 0;
+        let teamRafPending = false;
+
+        const updateTeamMetrics = () => {
+            if (!teamStage) return;
+            const stageHeight = teamStage.offsetHeight;
+            const viewportWidth = teamViewport.clientWidth;
+            const trackWidth = teamTrack.scrollWidth;
+            teamMaxTranslate = Math.max(0, trackWidth - viewportWidth);
+
+            // Smooth vertical runway that flows all 19 crew cards right-to-left before releasing
+            const runwayDistance = Math.max(teamMaxTranslate * 0.95, stageHeight * 1.1);
+            teamSection.style.height = `${Math.ceil(stageHeight + runwayDistance)}px`;
+            syncTeamScroll();
+        };
+
+        const syncTeamScroll = () => {
+            teamRafPending = false;
+            if (!teamStage) return;
+
+            const rect = teamSection.getBoundingClientRect();
+            const stickyTop = parseFloat(window.getComputedStyle(teamStage).top) || 24;
+            const scrollable = Math.max(1, teamSection.offsetHeight - teamStage.offsetHeight);
+            const rawProgress = Math.min(1, Math.max(0, (stickyTop - rect.top) / scrollable));
+
+            // Brief readable dwell on first & last member
+            const dwell = 0.03;
+            const progress = Math.min(1, Math.max(0, (rawProgress - dwell) / (1 - dwell * 2)));
+
+            const translateX = progress * teamMaxTranslate;
+            teamTrack.style.transform = `translate3d(${-translateX.toFixed(2)}px, 0, 0)`;
+
+            if (teamProgressFill) {
+                teamProgressFill.style.width = `${(progress * 100).toFixed(2)}%`;
+            }
+
+            if (totalCrew > 0) {
+                const activeIndex = Math.min(totalCrew - 1, Math.round(progress * (totalCrew - 1)));
+                if (teamCurrentEl) {
+                    teamCurrentEl.textContent = String(activeIndex + 1).padStart(2, '0');
+                }
+                crewCards.forEach((card, idx) => {
+                    card.classList.toggle('is-focused', idx === activeIndex);
+                });
+            }
+        };
+
+        const requestTeamSync = () => {
+            if (!teamRafPending) {
+                teamRafPending = true;
+                window.requestAnimationFrame(syncTeamScroll);
+            }
+        };
+
+        // 3D Tap/Click Flip & Interactive Hover Tilt on every Crew Card
+        crewCards.forEach(card => {
+            const toggleFlip = () => {
+                const flipped = card.classList.toggle('is-flipped');
+                card.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+            };
+
+            card.addEventListener('click', toggleFlip);
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleFlip();
+                }
+            });
+
+            if (supportsHover && !prefersReducedMotion) {
+                card.addEventListener('mouseenter', () => {
+                    card.classList.add('is-tilting');
+                });
+
+                card.addEventListener('mousemove', (e) => {
+                    if (card.classList.contains('is-flipped')) return;
+                    const rect = card.getBoundingClientRect();
+                    const px = (e.clientX - rect.left) / rect.width;
+                    const py = (e.clientY - rect.top) / rect.height;
+                    const rotateY = (px - 0.5) * 16;
+                    const rotateX = (0.5 - py) * 14;
+                    card.style.setProperty('--crew-rx', `${rotateX.toFixed(2)}deg`);
+                    card.style.setProperty('--crew-ry', `${rotateY.toFixed(2)}deg`);
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.classList.remove('is-tilting');
+                    card.style.setProperty('--crew-rx', '0deg');
+                    card.style.setProperty('--crew-ry', '0deg');
+                });
+            }
+        });
+
+        window.addEventListener('scroll', requestTeamSync, { passive: true });
+        window.addEventListener('resize', updateTeamMetrics);
+        window.addEventListener('orientationchange', () => setTimeout(updateTeamMetrics, 200));
+        window.addEventListener('load', updateTeamMetrics);
+        if (typeof ResizeObserver !== 'undefined') {
+            const teamRo = new ResizeObserver(() => updateTeamMetrics());
+            teamRo.observe(teamViewport);
+            teamRo.observe(teamTrack);
+        }
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(updateTeamMetrics);
+        }
+
+        updateTeamMetrics();
+    }
+
+    // 7.8. Services Page — 3D Scroll Pop-Up Stacking Deck Choreography
+    const svc3dDeck = document.getElementById('svc3d-deck');
+    if (svc3dDeck) {
+        const svcCards = Array.from(svc3dDeck.querySelectorAll('.svc3d-card'));
+        const jumpPills = Array.from(document.querySelectorAll('.svc3d-jump-pill'));
+        let svcRafPending = false;
+
+        const updateSvc3dScroll = () => {
+            svcRafPending = false;
+            const vh = window.innerHeight || 800;
+            let activeCardIdx = 0;
+
+            svcCards.forEach((card, idx) => {
+                const rect = card.getBoundingClientRect();
+                const stickyTop = parseFloat(window.getComputedStyle(card).top) || 110;
+
+                if (rect.top <= stickyTop + vh * 0.28) {
+                    activeCardIdx = idx;
+                }
+
+                if (prefersReducedMotion) return;
+
+                // 1. Pop-up 3D entrance as card rises from bottom toward its sticky slot
+                const startY = vh * 0.98;
+                const endY = stickyTop + 40;
+                const enterRaw = (startY - rect.top) / Math.max(1, startY - endY);
+                const enterProgress = Math.min(1, Math.max(0, enterRaw));
+                const easedEnter = 1 - Math.pow(1 - enterProgress, 3);
+
+                let scale = 0.88 + 0.12 * easedEnter;
+                const rotateX = 16 * (1 - easedEnter);
+                const translateY = 44 * (1 - easedEnter);
+                const opacity = 0.45 + 0.55 * easedEnter;
+                let dim = 1;
+
+                // 2. Receding 3D stack depth as subsequent cards overlap this pinned card
+                const nextCard = svcCards[idx + 1];
+                if (nextCard) {
+                    const nextRect = nextCard.getBoundingClientRect();
+                    const nextStickyTop = parseFloat(window.getComputedStyle(nextCard).top) || (stickyTop + 18);
+                    const overlapSpan = Math.max(220, vh * 0.65);
+                    const stackProgress = Math.min(1, Math.max(0, (nextStickyTop + overlapSpan - nextRect.top) / overlapSpan));
+                    const depthBehind = Math.max(0, activeCardIdx - idx);
+                    const extraDepth = Math.min(2.5, depthBehind * 0.65);
+
+                    scale = Math.max(0.84, scale - stackProgress * 0.055 - extraDepth * 0.02);
+                    dim = Math.max(0.58, 1 - stackProgress * 0.18 - extraDepth * 0.08);
+                }
+
+                card.style.setProperty('--pop-scale', scale.toFixed(4));
+                card.style.setProperty('--pop-rx', `${rotateX.toFixed(2)}deg`);
+                card.style.setProperty('--pop-ty', `${translateY.toFixed(1)}px`);
+                card.style.setProperty('--pop-opacity', opacity.toFixed(3));
+                card.style.setProperty('--pop-dim', dim.toFixed(3));
+            });
+
+            jumpPills.forEach((pill, i) => {
+                pill.classList.toggle('active', i === activeCardIdx);
+            });
+        };
+
+        const requestSvc3dSync = () => {
+            if (!svcRafPending) {
+                svcRafPending = true;
+                window.requestAnimationFrame(updateSvc3dScroll);
+            }
+        };
+
+        // Subtle interactive 3D tilt + spotlight on hover
+        if (supportsHover && !prefersReducedMotion) {
+            svcCards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const px = x / rect.width;
+                    const py = y / rect.height;
+                    card.style.setProperty('--mx', `${x}px`);
+                    card.style.setProperty('--my', `${y}px`);
+                    card.style.setProperty('--tilt-y', `${((px - 0.5) * 6).toFixed(2)}deg`);
+                    card.style.setProperty('--tilt-x', `${((0.5 - py) * 5).toFixed(2)}deg`);
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.setProperty('--tilt-x', '0deg');
+                    card.style.setProperty('--tilt-y', '0deg');
+                });
+            });
+        }
+
+        window.addEventListener('scroll', requestSvc3dSync, { passive: true });
+        window.addEventListener('resize', requestSvc3dSync);
+        updateSvc3dScroll();
     }
 
     // 8. Persistent Floating Quick Contact Form Widget (above Call Us & WhatsApp on all pages)
