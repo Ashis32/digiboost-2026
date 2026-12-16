@@ -97,24 +97,159 @@
         <section id="career" class="careers-section section-block page-hero-section reveal active">
             <div class="container">
                 <div class="section-header">
-                    <span class="section-tag glow-text">Career</span>
                     <div class="header-title-wrapper">
                         <h1 class="section-title">CAREERS</h1>
                         <span class="script-header-overlay">we're hiring</span>
                     </div>
                 </div>
 
-                <div class="careers-content-card">
-                    <div class="card-glow-bg"></div>
-                    <div class="careers-details">
-                        <h3>Grow Your Career With Us</h3>
-                        <p>Looking for a team where your ideas actually make it past the brainstorm? Join Digiboost Solutions and help us craft brands and campaigns that stand out across Odisha and beyond.</p>
-                        <p class="highlight-text">Explore our current opportunities and find a role where your passion meets our purpose.</p>
-                        <div class="careers-cta">
-                            <a href="https://docs.google.com/forms/d/e/1FAIpQLSfQcPgKSHJResRu3gW_nxzGHwL70A-PxNHHOBSs8bx6ls3buw/viewform"
-                                target="_blank" class="btn btn-primary btn-join">
-                                Apply Now <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
-                            </a>
+                <div class="careers-intro-banner">
+                    <p>Looking for a team where your ideas actually make it past the brainstorm? Join Digiboost Solutions and help us craft brands and campaigns that stand out across Odisha and beyond.</p>
+                    <p class="highlight-text">Explore our current opportunities and find a role where your passion meets our purpose.</p>
+                </div>
+
+                <!-- Dynamic Open Hiring Profile Cards (Managed from /admin) -->
+                <div class="careers-vacancies-block" id="open-positions">
+                    <div class="careers-subhead-row">
+                        <div>
+                            <h2 class="careers-subhead-title">Open Positions</h2>
+                            <p class="careers-subhead-desc">Pick a role below to jump straight to the application form.</p>
+                        </div>
+                        <span class="careers-open-count" id="careers-open-count">Loading roles...</span>
+                    </div>
+
+                    <div class="careers-vacancy-grid" id="careers-vacancy-grid">
+                        <!-- Dynamically populated from careers-store.js -->
+                    </div>
+                </div>
+
+                <!-- Career Application Form -->
+                <div class="careers-apply-block" id="apply-form">
+                    <div class="careers-form-card">
+                        <div class="card-glow-bg"></div>
+                        <div class="careers-form-head">
+                            <div>
+                                <span class="careers-form-kicker"><i class="fas fa-paper-plane"></i> Application Form</span>
+                                <h2 class="careers-form-title">Apply to Join Digiboost</h2>
+                                <p class="careers-form-sub">Fill in your details and attach your CV (under 10 MB). Our team reviews every application directly.</p>
+                            </div>
+                            <div class="careers-selected-role-pill" id="careers-selected-role-pill" hidden>
+                                <i class="fas fa-briefcase"></i>
+                                <span>Applying for: <strong id="careers-selected-role-text"></strong></span>
+                            </div>
+                        </div>
+
+                        <form id="career-application-form" class="careers-form" novalidate>
+                            <input type="hidden" id="career-vacancy-title" name="vacancyTitle" value="">
+
+                            <div class="careers-form-grid">
+                                <div class="form-group">
+                                    <label for="career-name">Name <span class="req-star">*</span></label>
+                                    <input type="text" id="career-name" name="name" required placeholder="Enter your full name">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="career-email">Email ID <span class="req-star">*</span></label>
+                                    <input type="email" id="career-email" name="email" required placeholder="e.g. you@example.com">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="career-phone">Phone Number <span class="req-star">*</span></label>
+                                    <input type="tel" id="career-phone" name="phone" required placeholder="e.g. +91 98765 43210">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="career-experience">Experience <span class="req-star">*</span></label>
+                                    <input type="text" id="career-experience" name="experience" required placeholder="e.g. Fresher / 1–2 Years / 3+ Years" list="experience-presets">
+                                    <datalist id="experience-presets">
+                                        <option value="Fresher (0 Years)"></option>
+                                        <option value="0–1 Year"></option>
+                                        <option value="1–2 Years"></option>
+                                        <option value="2–4 Years"></option>
+                                        <option value="4+ Years"></option>
+                                    </datalist>
+                                </div>
+                            </div>
+
+                            <!-- Position You Are Applying For -->
+                            <div class="form-group">
+                                <label>Position you are applying for <span class="req-star">*</span></label>
+                                <div class="careers-position-options" id="careers-position-options" role="radiogroup" aria-label="Position you are applying for">
+                                    <label class="careers-pos-chip">
+                                        <input type="radio" name="position" value="SMM" required>
+                                        <span>SMM</span>
+                                    </label>
+                                    <label class="careers-pos-chip">
+                                        <input type="radio" name="position" value="Graphic Designer" required>
+                                        <span>Graphic Designer</span>
+                                    </label>
+                                    <label class="careers-pos-chip">
+                                        <input type="radio" name="position" value="Video Editor" required>
+                                        <span>Video Editor</span>
+                                    </label>
+                                    <label class="careers-pos-chip">
+                                        <input type="radio" name="position" value="Cinematography" required>
+                                        <span>Cinematography</span>
+                                    </label>
+                                    <label class="careers-pos-chip">
+                                        <input type="radio" name="position" value="SEO" required>
+                                        <span>SEO</span>
+                                    </label>
+                                    <label class="careers-pos-chip">
+                                        <input type="radio" name="position" value="Other" required>
+                                        <span>Other</span>
+                                    </label>
+                                </div>
+
+                                <div class="careers-other-input-wrap" id="careers-other-wrap" hidden>
+                                    <label for="career-other-position">Specify Other Position <span class="req-star">*</span></label>
+                                    <input type="text" id="career-other-position" name="otherPosition" placeholder="e.g. Content Writer, Web Developer, BDE...">
+                                </div>
+                            </div>
+
+                            <!-- Upload CV (< 10 MB) -->
+                            <div class="form-group">
+                                <label for="career-cv">Upload Your CV (less than 10 MB) <span class="req-star">*</span></label>
+                                <div class="careers-dropzone" id="careers-dropzone">
+                                    <input type="file" id="career-cv" name="cv" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+                                    <div class="careers-dropzone-idle" id="careers-dropzone-idle">
+                                        <div class="careers-drop-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                                        <strong>Click to upload your CV or drag &amp; drop here</strong>
+                                        <span>Accepted formats: PDF, DOC, DOCX &middot; Max size: 10 MB</span>
+                                    </div>
+                                    <div class="careers-dropzone-selected" id="careers-dropzone-selected" hidden>
+                                        <div class="careers-file-badge">
+                                            <i class="fas fa-file-pdf"></i>
+                                            <div class="careers-file-meta">
+                                                <strong id="careers-file-name">resume.pdf</strong>
+                                                <span id="careers-file-size">1.2 MB</span>
+                                            </div>
+                                            <button type="button" class="careers-file-remove" id="careers-file-remove" aria-label="Remove file">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="careers-form-error" id="careers-form-error" role="alert" hidden></div>
+
+                            <div class="careers-submit-row">
+                                <button type="submit" class="btn btn-primary btn-join" id="career-submit-btn">
+                                    Submit Application <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Submission Success Panel -->
+                        <div class="careers-success-panel" id="careers-success-panel" hidden>
+                            <div class="careers-success-icon"><i class="fas fa-check-circle"></i></div>
+                            <h3>Application Submitted!</h3>
+                            <p>Thank you, <strong id="careers-success-name"></strong>. We have received your application for <strong id="careers-success-role"></strong>.</p>
+                            <span class="careers-ref-pill">Reference ID: <strong id="careers-success-ref"></strong></span>
+                            <button type="button" class="btn btn-secondary" id="careers-apply-another">
+                                Submit Another Application
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -206,6 +341,7 @@
     </div>
 
     <script type="module" src="../src/main.js"></script>
+    <script type="module" src="../src/careers-page.js"></script>
 </body>
 
 </html>

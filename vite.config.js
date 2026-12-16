@@ -19,7 +19,8 @@ export default defineConfig(({ command }) => {
           clientWorks: resolvePath('client-works/index.html'),
           careers: resolvePath('careers/index.html'),
           contact: resolvePath('contact/index.html'),
-          crownQuest: resolvePath('digiboost-crown-quest/index.html')
+          crownQuest: resolvePath('digiboost-crown-quest/index.html'),
+          admin: resolvePath('admin/index.html')
         }
       }
     }

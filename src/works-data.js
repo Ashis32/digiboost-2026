@@ -1,5 +1,7 @@
-// Standardized Month 0 -> Month N Growth Schema per client.
-// Update the `growth` object directly from your tracking sheet (months, followers, reach, leads, engagement, plus optional `curve` array per metric).
+// Client Works Growth Graph Data
+// X-axis: Month 1, Month 2, ... Month N (length of `indexCurve`)
+// Y-axis: Index points L1, L2, L3, L4, L5 ... Ln (values inside `indexCurve`, e.g. 1 = L1, 5 = L5)
+// To update from your sheet, simply replace each brand's `indexCurve` array with its monthly L-index values.
 export const worksData = [
     {
         "title": "Zenisk Insurance",
@@ -14,25 +16,14 @@ export const worksData = [
         ],
         "initials": "ZI",
         "logo": "Zenisk Logo (1).png",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 320,
-                "mN": 1850
-            },
-            "reach": {
-                "m0": 6500,
-                "mN": 84000
-            },
-            "leads": {
-                "m0": 12,
-                "mN": 68
-            },
-            "engagement": {
-                "m0": 1.6,
-                "mN": 5.2
-            }
-        }
+        "indexCurve": [
+            1,
+            2.3,
+            3.4,
+            4.6,
+            5.7,
+            7
+        ]
     },
     {
         "title": "Network Events & Promotions",
@@ -47,25 +38,20 @@ export const worksData = [
         ],
         "initials": "NE",
         "logo": "NETWORK LOGO.png",
-        "growth": {
-            "months": 12,
-            "followers": {
-                "m0": 2100,
-                "mN": 11400
-            },
-            "reach": {
-                "m0": 24000,
-                "mN": 410000
-            },
-            "leads": {
-                "m0": 18,
-                "mN": 95
-            },
-            "engagement": {
-                "m0": 2.1,
-                "mN": 6.4
-            }
-        }
+        "indexCurve": [
+            1,
+            1.5,
+            2,
+            2.4,
+            2.9,
+            3.4,
+            3.9,
+            4.5,
+            5.3,
+            5.9,
+            6.4,
+            7
+        ]
     },
     {
         "title": "Priyanka HigherStudies",
@@ -80,25 +66,13 @@ export const worksData = [
         ],
         "initials": "PH",
         "logo": "cropped-WhatsApp-Image-2025-09-15-at-5.29.13-PM.jpeg",
-        "growth": {
-            "months": 5,
-            "followers": {
-                "m0": 85,
-                "mN": 471
-            },
-            "reach": {
-                "m0": 2200,
-                "mN": 31500
-            },
-            "leads": {
-                "m0": 8,
-                "mN": 46
-            },
-            "engagement": {
-                "m0": 1.4,
-                "mN": 4.9
-            }
-        }
+        "indexCurve": [
+            1,
+            2.3,
+            3.7,
+            5.3,
+            7
+        ]
     },
     {
         "title": "Krystal Cube",
@@ -112,25 +86,14 @@ export const worksData = [
         ],
         "initials": "KC",
         "logo": "lgo.png",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 90,
-                "mN": 611
-            },
-            "reach": {
-                "m0": 3100,
-                "mN": 48000
-            },
-            "leads": {
-                "m0": 10,
-                "mN": 54
-            },
-            "engagement": {
-                "m0": 1.9,
-                "mN": 6.1
-            }
-        }
+        "indexCurve": [
+            1,
+            2,
+            3.2,
+            4.7,
+            6.2,
+            8
+        ]
     },
     {
         "title": "Raya Apparels",
@@ -144,25 +107,14 @@ export const worksData = [
         ],
         "initials": "RA",
         "logo": "Raya.png",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 240,
-                "mN": 1120
-            },
-            "reach": {
-                "m0": 4800,
-                "mN": 56000
-            },
-            "leads": {
-                "m0": 9,
-                "mN": 44
-            },
-            "engagement": {
-                "m0": 1.5,
-                "mN": 4.5
-            }
-        }
+        "indexCurve": [
+            1,
+            1.7,
+            2.5,
+            3.5,
+            4.7,
+            6
+        ]
     },
     {
         "title": "RS Cove",
@@ -176,25 +128,16 @@ export const worksData = [
         ],
         "initials": "RC",
         "logo": "Rs-Cove.png",
-        "growth": {
-            "months": 8,
-            "followers": {
-                "m0": 410,
-                "mN": 2480
-            },
-            "reach": {
-                "m0": 9500,
-                "mN": 142000
-            },
-            "leads": {
-                "m0": 14,
-                "mN": 72
-            },
-            "engagement": {
-                "m0": 1.8,
-                "mN": 5.6
-            }
-        }
+        "indexCurve": [
+            1,
+            1.9,
+            2.7,
+            3.5,
+            4.3,
+            5.2,
+            6,
+            7
+        ]
     },
     {
         "title": "Healing Senses",
@@ -208,25 +151,14 @@ export const worksData = [
         ],
         "initials": "HS",
         "logo": "healing-sense-png.png",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 180,
-                "mN": 1080
-            },
-            "reach": {
-                "m0": 4200,
-                "mN": 68000
-            },
-            "leads": {
-                "m0": 11,
-                "mN": 58
-            },
-            "engagement": {
-                "m0": 1.7,
-                "mN": 5.8
-            }
-        }
+        "indexCurve": [
+            1,
+            2.1,
+            3.2,
+            4.4,
+            5.7,
+            7
+        ]
     },
     {
         "title": "Mohanty Dental Care",
@@ -240,25 +172,16 @@ export const worksData = [
         ],
         "initials": "MD",
         "logo": "logo (4).png",
-        "growth": {
-            "months": 8,
-            "followers": {
-                "m0": 350,
-                "mN": 1920
-            },
-            "reach": {
-                "m0": 7800,
-                "mN": 112000
-            },
-            "leads": {
-                "m0": 16,
-                "mN": 84
-            },
-            "engagement": {
-                "m0": 1.9,
-                "mN": 5.3
-            }
-        }
+        "indexCurve": [
+            1,
+            1.7,
+            2.4,
+            3.2,
+            4,
+            4.9,
+            5.9,
+            7
+        ]
     },
     {
         "title": "Chandramalli Boutique",
@@ -271,25 +194,17 @@ export const worksData = [
         ],
         "initials": "CB",
         "logo": "chandramali boutique.png",
-        "growth": {
-            "months": 9,
-            "followers": {
-                "m0": 620,
-                "mN": 3450
-            },
-            "reach": {
-                "m0": 14000,
-                "mN": 215000
-            },
-            "leads": {
-                "m0": 22,
-                "mN": 118
-            },
-            "engagement": {
-                "m0": 2,
-                "mN": 6.2
-            }
-        }
+        "indexCurve": [
+            1,
+            1.6,
+            2.1,
+            2.7,
+            3.5,
+            4.2,
+            5,
+            5.9,
+            7
+        ]
     },
     {
         "title": "VLCC Jagamara",
@@ -303,25 +218,14 @@ export const worksData = [
         ],
         "initials": "VJ",
         "logo": "DP.2.png",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 160,
-                "mN": 739
-            },
-            "reach": {
-                "m0": 5400,
-                "mN": 64000
-            },
-            "leads": {
-                "m0": 15,
-                "mN": 78
-            },
-            "engagement": {
-                "m0": 1.5,
-                "mN": 4.8
-            }
-        }
+        "indexCurve": [
+            1,
+            1.7,
+            2.5,
+            3.5,
+            4.7,
+            6
+        ]
     },
     {
         "title": "Greenuss Wellness",
@@ -334,25 +238,14 @@ export const worksData = [
         ],
         "initials": "GW",
         "logo": "LOGO (2).png",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 290,
-                "mN": 1540
-            },
-            "reach": {
-                "m0": 6200,
-                "mN": 89000
-            },
-            "leads": {
-                "m0": 13,
-                "mN": 62
-            },
-            "engagement": {
-                "m0": 1.6,
-                "mN": 4.9
-            }
-        }
+        "indexCurve": [
+            1,
+            2.3,
+            3.4,
+            4.6,
+            5.7,
+            7
+        ]
     },
     {
         "title": "Saheli Cosmetics",
@@ -365,25 +258,18 @@ export const worksData = [
         ],
         "initials": "SC",
         "logo": "logo2 (1) (1).png",
-        "growth": {
-            "months": 10,
-            "followers": {
-                "m0": 1400,
-                "mN": 8900
-            },
-            "reach": {
-                "m0": 42000,
-                "mN": 2050000
-            },
-            "leads": {
-                "m0": 35,
-                "mN": 240
-            },
-            "engagement": {
-                "m0": 2.3,
-                "mN": 8.4
-            }
-        }
+        "indexCurve": [
+            1,
+            1.7,
+            2.2,
+            2.8,
+            3.4,
+            4,
+            4.7,
+            5.4,
+            6.4,
+            7
+        ]
     },
     {
         "title": "Rainbow Fenstar",
@@ -396,25 +282,14 @@ export const worksData = [
         ],
         "initials": "RF",
         "logo": "rAINBOW LOGO.png",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 195,
-                "mN": 852
-            },
-            "reach": {
-                "m0": 4100,
-                "mN": 52000
-            },
-            "leads": {
-                "m0": 10,
-                "mN": 49
-            },
-            "engagement": {
-                "m0": 1.4,
-                "mN": 4.4
-            }
-        }
+        "indexCurve": [
+            1,
+            1.9,
+            2.7,
+            3.7,
+            4.8,
+            6
+        ]
     },
     {
         "title": "Spice N Chutney",
@@ -427,25 +302,13 @@ export const worksData = [
         ],
         "initials": "SC",
         "logo": "Logo... (1).png",
-        "growth": {
-            "months": 5,
-            "followers": {
-                "m0": 110,
-                "mN": 940
-            },
-            "reach": {
-                "m0": 3500,
-                "mN": 76000
-            },
-            "leads": {
-                "m0": 18,
-                "mN": 92
-            },
-            "engagement": {
-                "m0": 1.8,
-                "mN": 5.9
-            }
-        }
+        "indexCurve": [
+            1,
+            2.3,
+            4,
+            5.9,
+            8
+        ]
     },
     {
         "title": "Graphica",
@@ -458,25 +321,14 @@ export const worksData = [
         ],
         "initials": "GR",
         "logo": "logo2.png",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 150,
-                "mN": 780
-            },
-            "reach": {
-                "m0": 3200,
-                "mN": 45000
-            },
-            "leads": {
-                "m0": 12,
-                "mN": 57
-            },
-            "engagement": {
-                "m0": 1.5,
-                "mN": 4.6
-            }
-        }
+        "indexCurve": [
+            1,
+            1.8,
+            2.8,
+            4,
+            5.4,
+            7
+        ]
     },
     {
         "title": "Siddhi Vinayak Marbles",
@@ -489,25 +341,15 @@ export const worksData = [
         ],
         "initials": "SV",
         "logo": "Siddhi Vinayak Marbles png.png",
-        "growth": {
-            "months": 7,
-            "followers": {
-                "m0": 260,
-                "mN": 1380
-            },
-            "reach": {
-                "m0": 6800,
-                "mN": 94000
-            },
-            "leads": {
-                "m0": 11,
-                "mN": 52
-            },
-            "engagement": {
-                "m0": 1.6,
-                "mN": 4.7
-            }
-        }
+        "indexCurve": [
+            1,
+            2.1,
+            3,
+            3.9,
+            4.9,
+            5.9,
+            7
+        ]
     },
     {
         "title": "Releaf",
@@ -521,25 +363,14 @@ export const worksData = [
         ],
         "initials": "RL",
         "logo": "releaf logo 1 (2).png",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 140,
-                "mN": 1120
-            },
-            "reach": {
-                "m0": 4500,
-                "mN": 86000
-            },
-            "leads": {
-                "m0": 14,
-                "mN": 82
-            },
-            "engagement": {
-                "m0": 1.7,
-                "mN": 5.5
-            }
-        }
+        "indexCurve": [
+            1,
+            2.3,
+            3.6,
+            5,
+            6.4,
+            8
+        ]
     },
     {
         "title": "Chandramalli Handloom Saree",
@@ -552,25 +383,14 @@ export const worksData = [
         ],
         "initials": "CH",
         "logo": "handloom chandramali.png",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 135,
-                "mN": 666
-            },
-            "reach": {
-                "m0": 3800,
-                "mN": 58000
-            },
-            "leads": {
-                "m0": 12,
-                "mN": 64
-            },
-            "engagement": {
-                "m0": 1.8,
-                "mN": 5.4
-            }
-        }
+        "indexCurve": [
+            1,
+            1.9,
+            2.7,
+            3.7,
+            4.8,
+            6
+        ]
     },
     {
         "title": "The Bhubaneswar Fitness",
@@ -583,25 +403,14 @@ export const worksData = [
         ],
         "initials": "BF",
         "logo": "bbsr fitnesss.png",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 210,
-                "mN": 2950
-            },
-            "reach": {
-                "m0": 8000,
-                "mN": 340000
-            },
-            "leads": {
-                "m0": 14,
-                "mN": 88
-            },
-            "engagement": {
-                "m0": 2.2,
-                "mN": 7.6
-            }
-        }
+        "indexCurve": [
+            1,
+            2,
+            3.2,
+            4.7,
+            6.2,
+            8
+        ]
     },
     {
         "title": "Sridurga Ethnic Wear",
@@ -614,25 +423,20 @@ export const worksData = [
         ],
         "initials": "SE",
         "logo": "343051447_613380687339803_3614007503193683279_n.jpg.jpeg",
-        "growth": {
-            "months": 12,
-            "followers": {
-                "m0": 1250,
-                "mN": 7100
-            },
-            "reach": {
-                "m0": 28000,
-                "mN": 480000
-            },
-            "leads": {
-                "m0": 30,
-                "mN": 185
-            },
-            "engagement": {
-                "m0": 2.1,
-                "mN": 6.8
-            }
-        }
+        "indexCurve": [
+            1,
+            1.4,
+            1.7,
+            2.1,
+            2.5,
+            3,
+            3.5,
+            4.1,
+            5,
+            5.7,
+            6.3,
+            7
+        ]
     },
     {
         "title": "All Time Fitness",
@@ -645,25 +449,18 @@ export const worksData = [
         ],
         "initials": "AT",
         "logo": "#ATF.png",
-        "growth": {
-            "months": 10,
-            "followers": {
-                "m0": 1350,
-                "mN": 5375
-            },
-            "reach": {
-                "m0": 26000,
-                "mN": 365000
-            },
-            "leads": {
-                "m0": 28,
-                "mN": 164
-            },
-            "engagement": {
-                "m0": 2,
-                "mN": 6.3
-            }
-        }
+        "indexCurve": [
+            1,
+            1.5,
+            1.9,
+            2.3,
+            2.7,
+            3.1,
+            3.5,
+            3.9,
+            4.7,
+            5
+        ]
     },
     {
         "title": "Cassiopeia Partners",
@@ -676,25 +473,14 @@ export const worksData = [
         ],
         "initials": "CP",
         "logo": "WhatsApp Image 2026-07-14 at 12.21.44 PM (2).jpeg",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 170,
-                "mN": 890
-            },
-            "reach": {
-                "m0": 3900,
-                "mN": 54000
-            },
-            "leads": {
-                "m0": 8,
-                "mN": 42
-            },
-            "engagement": {
-                "m0": 1.5,
-                "mN": 4.5
-            }
-        }
+        "indexCurve": [
+            1,
+            2.1,
+            3.2,
+            4.4,
+            5.7,
+            7
+        ]
     },
     {
         "title": "Stratagem Architects",
@@ -708,25 +494,16 @@ export const worksData = [
         ],
         "initials": "SA",
         "logo": "02.png",
-        "growth": {
-            "months": 8,
-            "followers": {
-                "m0": 290,
-                "mN": 1140
-            },
-            "reach": {
-                "m0": 6100,
-                "mN": 78000
-            },
-            "leads": {
-                "m0": 9,
-                "mN": 41
-            },
-            "engagement": {
-                "m0": 1.7,
-                "mN": 4.8
-            }
-        }
+        "indexCurve": [
+            1,
+            1.5,
+            2,
+            2.5,
+            3,
+            3.6,
+            4.2,
+            5
+        ]
     },
     {
         "title": "BookMeClean",
@@ -740,25 +517,16 @@ export const worksData = [
         ],
         "initials": "BC",
         "logo": "LOGO 1-02-01.png",
-        "growth": {
-            "months": 8,
-            "followers": {
-                "m0": 420,
-                "mN": 2666
-            },
-            "reach": {
-                "m0": 11000,
-                "mN": 195000
-            },
-            "leads": {
-                "m0": 24,
-                "mN": 138
-            },
-            "engagement": {
-                "m0": 1.9,
-                "mN": 6
-            }
-        }
+        "indexCurve": [
+            1,
+            1.6,
+            2.3,
+            3.1,
+            3.9,
+            4.8,
+            5.8,
+            7
+        ]
     },
     {
         "title": "ESPAO Community",
@@ -772,25 +540,17 @@ export const worksData = [
         ],
         "initials": "EC",
         "logo": "logo8 (3).png",
-        "growth": {
-            "months": 9,
-            "followers": {
-                "m0": 540,
-                "mN": 2835
-            },
-            "reach": {
-                "m0": 15000,
-                "mN": 245000
-            },
-            "leads": {
-                "m0": 20,
-                "mN": 112
-            },
-            "engagement": {
-                "m0": 2.4,
-                "mN": 7.2
-            }
-        }
+        "indexCurve": [
+            1,
+            1.5,
+            2,
+            2.6,
+            3.3,
+            4.1,
+            4.9,
+            5.8,
+            7
+        ]
     },
     {
         "title": "NP Cooling Solutions",
@@ -804,25 +564,13 @@ export const worksData = [
         ],
         "initials": "NP",
         "logo": "DP BG REMOVE.png",
-        "growth": {
-            "months": 5,
-            "followers": {
-                "m0": 95,
-                "mN": 640
-            },
-            "reach": {
-                "m0": 2800,
-                "mN": 42000
-            },
-            "leads": {
-                "m0": 15,
-                "mN": 76
-            },
-            "engagement": {
-                "m0": 1.5,
-                "mN": 4.7
-            }
-        }
+        "indexCurve": [
+            1,
+            2.8,
+            4.5,
+            6.2,
+            8
+        ]
     },
     {
         "title": "RJ Lawns",
@@ -836,25 +584,14 @@ export const worksData = [
         ],
         "initials": "RL",
         "logo": "Rj lawns.png",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 180,
-                "mN": 1020
-            },
-            "reach": {
-                "m0": 5200,
-                "mN": 74000
-            },
-            "leads": {
-                "m0": 11,
-                "mN": 58
-            },
-            "engagement": {
-                "m0": 1.6,
-                "mN": 5
-            }
-        }
+        "indexCurve": [
+            1,
+            2.1,
+            3.2,
+            4.4,
+            5.7,
+            7
+        ]
     },
     {
         "title": "Hotel AS Lagoon",
@@ -867,25 +604,14 @@ export const worksData = [
         ],
         "initials": "AL",
         "logo": "AS lagon logo.png",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 120,
-                "mN": 588
-            },
-            "reach": {
-                "m0": 3400,
-                "mN": 49000
-            },
-            "leads": {
-                "m0": 10,
-                "mN": 48
-            },
-            "engagement": {
-                "m0": 1.5,
-                "mN": 4.6
-            }
-        }
+        "indexCurve": [
+            1,
+            1.9,
+            2.7,
+            3.7,
+            4.8,
+            6
+        ]
     },
     {
         "title": "Party Bliss",
@@ -898,25 +624,15 @@ export const worksData = [
         ],
         "initials": "PB",
         "logo": "party-bliss-logo-2.png",
-        "growth": {
-            "months": 7,
-            "followers": {
-                "m0": 260,
-                "mN": 1490
-            },
-            "reach": {
-                "m0": 7100,
-                "mN": 118000
-            },
-            "leads": {
-                "m0": 16,
-                "mN": 89
-            },
-            "engagement": {
-                "m0": 2,
-                "mN": 5.8
-            }
-        }
+        "indexCurve": [
+            1,
+            1.7,
+            2.6,
+            3.5,
+            4.6,
+            5.7,
+            7
+        ]
     },
     {
         "title": "96 Century Restaurant",
@@ -929,25 +645,14 @@ export const worksData = [
         ],
         "initials": "NC",
         "logo": "LOGO (1).png",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 220,
-                "mN": 1280
-            },
-            "reach": {
-                "m0": 6400,
-                "mN": 98000
-            },
-            "leads": {
-                "m0": 20,
-                "mN": 105
-            },
-            "engagement": {
-                "m0": 1.8,
-                "mN": 5.5
-            }
-        }
+        "indexCurve": [
+            1,
+            1.8,
+            2.8,
+            4,
+            5.4,
+            7
+        ]
     },
     {
         "title": "The Jawed Habib (Soubhagya Nagar)",
@@ -960,25 +665,16 @@ export const worksData = [
         ],
         "initials": "JH",
         "logo": "jawed habib.png",
-        "growth": {
-            "months": 8,
-            "followers": {
-                "m0": 580,
-                "mN": 2740
-            },
-            "reach": {
-                "m0": 14500,
-                "mN": 186000
-            },
-            "leads": {
-                "m0": 26,
-                "mN": 142
-            },
-            "engagement": {
-                "m0": 1.9,
-                "mN": 5.7
-            }
-        }
+        "indexCurve": [
+            1,
+            1.8,
+            2.4,
+            3.1,
+            3.8,
+            4.5,
+            5.2,
+            6
+        ]
     },
     {
         "title": "#Blush Salon",
@@ -991,25 +687,15 @@ export const worksData = [
         ],
         "initials": "BS",
         "logo": "logo (5).png",
-        "growth": {
-            "months": 7,
-            "followers": {
-                "m0": 280,
-                "mN": 1372
-            },
-            "reach": {
-                "m0": 6800,
-                "mN": 104000
-            },
-            "leads": {
-                "m0": 18,
-                "mN": 94
-            },
-            "engagement": {
-                "m0": 1.8,
-                "mN": 5.6
-            }
-        }
+        "indexCurve": [
+            1,
+            1.8,
+            2.5,
+            3.3,
+            4.2,
+            5,
+            6
+        ]
     },
     {
         "title": "VLCC School of Beauty",
@@ -1022,25 +708,20 @@ export const worksData = [
         ],
         "initials": "VS",
         "logo": "VLCC-logo-.png",
-        "growth": {
-            "months": 12,
-            "followers": {
-                "m0": 18500,
-                "mN": 45300
-            },
-            "reach": {
-                "m0": 140000,
-                "mN": 820000
-            },
-            "leads": {
-                "m0": 48,
-                "mN": 265
-            },
-            "engagement": {
-                "m0": 2.2,
-                "mN": 6.5
-            }
-        }
+        "indexCurve": [
+            1,
+            1.4,
+            1.6,
+            1.9,
+            2.2,
+            2.5,
+            2.8,
+            3.2,
+            3.9,
+            4.2,
+            4.6,
+            5
+        ]
     },
     {
         "title": "Bhubaneswari Marbles",
@@ -1053,25 +734,14 @@ export const worksData = [
         ],
         "initials": "BM",
         "logo": "WhatsApp Image 2026-07-14 at 12.21.44 PM (1).jpeg",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 165,
-                "mN": 820
-            },
-            "reach": {
-                "m0": 4200,
-                "mN": 61000
-            },
-            "leads": {
-                "m0": 9,
-                "mN": 46
-            },
-            "engagement": {
-                "m0": 1.4,
-                "mN": 4.5
-            }
-        }
+        "indexCurve": [
+            1,
+            1.8,
+            2.6,
+            3.6,
+            4.7,
+            6
+        ]
     },
     {
         "title": "NSalon",
@@ -1084,25 +754,17 @@ export const worksData = [
         ],
         "initials": "NS",
         "logo": "WhatsApp Image 2026-07-14 at 12.21.44 PM.jpeg",
-        "growth": {
-            "months": 9,
-            "followers": {
-                "m0": 780,
-                "mN": 2996
-            },
-            "reach": {
-                "m0": 18000,
-                "mN": 230000
-            },
-            "leads": {
-                "m0": 25,
-                "mN": 136
-            },
-            "engagement": {
-                "m0": 2,
-                "mN": 6.1
-            }
-        }
+        "indexCurve": [
+            1,
+            1.4,
+            1.7,
+            2.1,
+            2.5,
+            3.1,
+            3.6,
+            4.2,
+            5
+        ]
     },
     {
         "title": "Krish9 Events",
@@ -1115,25 +777,14 @@ export const worksData = [
         ],
         "initials": "KE",
         "logo": "WhatsApp Image 2026-07-14 at 12.21.45 PM (1).jpeg",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 130,
-                "mN": 790
-            },
-            "reach": {
-                "m0": 3600,
-                "mN": 62000
-            },
-            "leads": {
-                "m0": 10,
-                "mN": 52
-            },
-            "engagement": {
-                "m0": 1.6,
-                "mN": 5.1
-            }
-        }
+        "indexCurve": [
+            1,
+            2.3,
+            3.4,
+            4.6,
+            5.7,
+            7
+        ]
     },
     {
         "title": "UCMAS Nayapalli",
@@ -1146,25 +797,14 @@ export const worksData = [
         ],
         "initials": "UN",
         "logo": "logo (6).png",
-        "growth": {
-            "months": 6,
-            "followers": {
-                "m0": 110,
-                "mN": 690
-            },
-            "reach": {
-                "m0": 3100,
-                "mN": 47000
-            },
-            "leads": {
-                "m0": 12,
-                "mN": 64
-            },
-            "engagement": {
-                "m0": 1.7,
-                "mN": 5.2
-            }
-        }
+        "indexCurve": [
+            1,
+            2.1,
+            3.2,
+            4.4,
+            5.7,
+            7
+        ]
     },
     {
         "title": "Mishra Photography & Films",
@@ -1177,25 +817,20 @@ export const worksData = [
         ],
         "initials": "MP",
         "logo": "Asset 1.png",
-        "growth": {
-            "months": 12,
-            "followers": {
-                "m0": 6200,
-                "mN": 17000
-            },
-            "reach": {
-                "m0": 65000,
-                "mN": 540000
-            },
-            "leads": {
-                "m0": 22,
-                "mN": 124
-            },
-            "engagement": {
-                "m0": 2.5,
-                "mN": 7.4
-            }
-        }
+        "indexCurve": [
+            1,
+            1.4,
+            1.6,
+            1.9,
+            2.2,
+            2.5,
+            2.8,
+            3.2,
+            3.9,
+            4.2,
+            4.6,
+            5
+        ]
     },
     {
         "title": "VYRO | Viral Odisha",
@@ -1209,24 +844,15 @@ export const worksData = [
         ],
         "initials": "VY",
         "logo": "vyro.jpg",
-        "growth": {
-            "months": 8,
-            "followers": {
-                "m0": 950,
-                "mN": 6400
-            },
-            "reach": {
-                "m0": 32000,
-                "mN": 620000
-            },
-            "leads": {
-                "m0": 16,
-                "mN": 98
-            },
-            "engagement": {
-                "m0": 2.6,
-                "mN": 8.1
-            }
-        }
+        "indexCurve": [
+            1,
+            1.7,
+            2.5,
+            3.4,
+            4.4,
+            5.5,
+            6.6,
+            8
+        ]
     }
 ];

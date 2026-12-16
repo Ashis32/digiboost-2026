@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin Panel | Digiboost Solutions</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="../favicon-96x96.png" sizes="96x96">
+    <meta name="theme-color" content="#070d0e">
+</head>
+
+<body class="admin-body">
+    <!-- Login Gate -->
+    <main id="admin-login-view" class="admin-login-shell">
+        <div class="admin-login-card">
+            <div class="admin-login-brand">
+                <img src="../src/logo-white.png" alt="Digiboost Solutions" />
+                <div>
+                    <span class="admin-brand-title">DIGIBOOST</span>
+                    <span class="admin-brand-sub">ADMIN CONSOLE</span>
+                </div>
+            </div>
+
+            <h1>Admin Login</h1>
+            <p class="admin-login-desc">Sign in to review career applications and manage hiring vacancy cards.</p>
+
+            <form id="admin-login-form" autocomplete="off">
+                <div class="admin-field">
+                    <label for="admin-password">Admin Password</label>
+                    <div class="admin-pass-wrap">
+                        <input type="password" id="admin-password" name="password" required placeholder="Enter admin password" autocomplete="current-password">
+                        <button type="button" id="admin-toggle-pass" class="admin-pass-eye" aria-label="Show password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="admin-login-error" class="admin-alert-error" role="alert" hidden></div>
+
+                <button type="submit" id="admin-login-btn" class="admin-btn-primary admin-btn-full">
+                    <i class="fas fa-lock-open"></i> Sign In to Dashboard
+                </button>
+            </form>
+
+            <a href="../careers/" class="admin-back-link">
+                <i class="fas fa-arrow-left"></i> Back to Careers Page
+            </a>
+        </div>
+    </main>
+
+    <!-- Authenticated Dashboard -->
+    <div id="admin-dashboard-view" class="admin-shell" hidden>
+        <header class="admin-topbar">
+            <div class="admin-topbar-inner">
+                <div class="admin-topbar-left">
+                    <a href="../" class="admin-topbar-brand">
+                        <img src="../src/logo-white.png" alt="Digiboost Solutions" />
+                        <div>
+                            <span class="admin-brand-title">DIGIBOOST</span>
+                            <span class="admin-brand-sub">CAREERS ADMIN</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="admin-topbar-actions">
+                    <span class="admin-storage-pill" title="Swap src/careers-store.js to connect Firebase Firestore & Storage">
+                        <span class="admin-status-dot"></span> Firebase-Ready Store
+                    </span>
+                    <a href="../careers/" target="_blank" class="admin-btn-ghost">
+                        <i class="fas fa-arrow-up-right-from-square"></i> View Careers
+                    </a>
+                    <button type="button" id="admin-logout-btn" class="admin-btn-danger-ghost">
+                        <i class="fas fa-right-from-bracket"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="admin-main">
+            <!-- KPI Row -->
+            <section class="admin-kpi-grid" aria-label="Overview metrics">
+                <div class="admin-kpi-card">
+                    <div class="admin-kpi-icon kpi-cyan"><i class="fas fa-users"></i></div>
+                    <div>
+                        <span class="admin-kpi-label">Total Applications</span>
+                        <strong class="admin-kpi-value" id="kpi-total-apps">0</strong>
+                    </div>
+                </div>
+                <div class="admin-kpi-card">
+                    <div class="admin-kpi-icon kpi-lime"><i class="fas fa-sparkles"></i></div>
+                    <div>
+                        <span class="admin-kpi-label">New / Unreviewed</span>
+                        <strong class="admin-kpi-value" id="kpi-new-apps">0</strong>
+                    </div>
+                </div>
+                <div class="admin-kpi-card">
+                    <div class="admin-kpi-icon kpi-violet"><i class="fas fa-star"></i></div>
+                    <div>
+                        <span class="admin-kpi-label">Shortlisted &amp; Interview</span>
+                        <strong class="admin-kpi-value" id="kpi-shortlisted-apps">0</strong>
+                    </div>
+                </div>
+                <div class="admin-kpi-card">
+                    <div class="admin-kpi-icon kpi-emerald"><i class="fas fa-briefcase"></i></div>
+                    <div>
+                        <span class="admin-kpi-label">Active Vacancy Cards</span>
+                        <strong class="admin-kpi-value" id="kpi-active-vacancies">0</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Navigation Tabs -->
+            <div class="admin-tabs-bar" role="tablist">
+                <button type="button" class="admin-tab active" data-tab="applications" role="tab" aria-selected="true">
+                    <i class="fas fa-file-lines"></i> Submitted Applications
+                    <span class="admin-tab-badge" id="tab-badge-apps">0</span>
+                </button>
+                <button type="button" class="admin-tab" data-tab="vacancies" role="tab" aria-selected="false">
+                    <i class="fas fa-address-card"></i> Career Vacancy Cards
+                    <span class="admin-tab-badge" id="tab-badge-vacancies">0</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: APPLICATIONS -->
+            <section id="panel-applications" class="admin-panel">
+                <div class="admin-toolbar">
+                    <div class="admin-search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="search" id="app-search" placeholder="Search by name, email, phone, experience...">
+                    </div>
+                    <div class="admin-toolbar-filters">
+                        <select id="app-filter-position" aria-label="Filter by position">
+                            <option value="all">All Positions</option>
+                            <option value="SMM">SMM</option>
+                            <option value="Graphic Designer">Graphic Designer</option>
+                            <option value="Video Editor">Video Editor</option>
+                            <option value="Cinematography">Cinematography</option>
+                            <option value="SEO">SEO</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <select id="app-filter-status" aria-label="Filter by status">
+                            <option value="all">All Statuses</option>
+                            <option value="New">New</option>
+                            <option value="Shortlisted">Shortlisted</option>
+                            <option value="Interview">Interview</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                        <button type="button" id="app-export-csv" class="admin-btn-secondary">
+                            <i class="fas fa-download"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Applicant</th>
+                                <th>Contact</th>
+                                <th>Position</th>
+                                <th>Experience</th>
+                                <th>CV</th>
+                                <th>Status</th>
+                                <th>Submitted</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-apps-tbody">
+                            <!-- Populated by admin.js -->
+                        </tbody>
+                    </table>
+                    <div id="admin-apps-empty" class="admin-empty-state" hidden>
+                        <i class="fas fa-inbox"></i>
+                        <h3>No Applications Found</h3>
+                        <p>Submitted applications from the Careers page will appear here for review.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: VACANCIES MANAGER -->
+            <section id="panel-vacancies" class="admin-panel" hidden>
+                <div class="admin-vacancies-layout">
+                    <!-- Left: Add / Edit Vacancy Form -->
+                    <div class="admin-card admin-vacancy-form-card">
+                        <div class="admin-card-head">
+                            <h2 id="vac-form-heading"><i class="fas fa-plus-circle"></i> Add Vacancy Card</h2>
+                            <button type="button" id="vac-cancel-edit" class="admin-btn-ghost admin-btn-sm" hidden>Cancel Edit</button>
+                        </div>
+
+                        <form id="admin-vacancy-form" class="admin-form">
+                            <input type="hidden" id="vac-id" value="">
+
+                            <div class="admin-field">
+                                <label for="vac-title">Job / Profile Title *</label>
+                                <input type="text" id="vac-title" required placeholder="e.g. Senior Video Editor">
+                            </div>
+
+                            <div class="admin-field-row">
+                                <div class="admin-field">
+                                    <label for="vac-position">Position Category *</label>
+                                    <select id="vac-position" required>
+                                        <option value="SMM">SMM</option>
+                                        <option value="Graphic Designer">Graphic Designer</option>
+                                        <option value="Video Editor">Video Editor</option>
+                                        <option value="Cinematography">Cinematography</option>
+                                        <option value="SEO">SEO</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="admin-field">
+                                    <label for="vac-type">Job Type</label>
+                                    <select id="vac-type">
+                                        <option value="Full-Time">Full-Time</option>
+                                        <option value="Part-Time">Part-Time</option>
+                                        <option value="Internship">Internship</option>
+                                        <option value="Freelance">Freelance</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="admin-field" id="vac-custom-pos-wrap" hidden>
+                                <label for="vac-custom-position">Custom Position Label *</label>
+                                <input type="text" id="vac-custom-position" placeholder="e.g. Business Development Executive">
+                            </div>
+
+                            <div class="admin-field-row">
+                                <div class="admin-field">
+                                    <label for="vac-location">Location</label>
+                                    <input type="text" id="vac-location" value="Bhubaneswar, Odisha" placeholder="Bhubaneswar, Odisha">
+                                </div>
+                                <div class="admin-field">
+                                    <label for="vac-experience">Experience Required</label>
+                                    <input type="text" id="vac-experience" placeholder="e.g. 1–3 Years">
+                                </div>
+                            </div>
+
+                            <div class="admin-field">
+                                <label for="vac-summary">Role Summary *</label>
+                                <textarea id="vac-summary" rows="3" required placeholder="Brief description of what this person will own..."></textarea>
+                            </div>
+
+                            <div class="admin-field">
+                                <label for="vac-skills">Key Skills (comma separated)</label>
+                                <input type="text" id="vac-skills" placeholder="e.g. Premiere Pro, After Effects, Reels">
+                            </div>
+
+                            <label class="admin-checkbox-row">
+                                <input type="checkbox" id="vac-active" checked>
+                                <span>Publish immediately on the Careers page</span>
+                            </label>
+
+                            <button type="submit" id="vac-submit-btn" class="admin-btn-primary admin-btn-full">
+                                <i class="fas fa-plus"></i> Add Vacancy to Careers Page
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Right: Existing Vacancy Cards -->
+                    <div class="admin-vacancies-list-wrap">
+                        <div class="admin-card-head" style="margin-bottom: 1rem;">
+                            <h2><i class="fas fa-briefcase"></i> Published &amp; Draft Vacancy Cards</h2>
+                            <span class="admin-muted-note">Active cards appear live on /careers/</span>
+                        </div>
+                        <div id="admin-vacancies-list" class="admin-vacancies-grid">
+                            <!-- Populated by admin.js -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="admin-toast" class="admin-toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="../src/admin.js"></script>
+</body>
+
+</html>

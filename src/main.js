@@ -1,6 +1,7 @@
 import './index.css';
 import { init3D } from './three-scene.js';
 import { worksData } from './works-data.js';
+import { showcaseData } from './showcase-data.js';
 
 // Eagerly import all processed brand logos as URLs
 const brandLogos = import.meta.glob('/src/assets/brands/processed/*.webp', { eager: true, query: '?url', import: 'default' });
@@ -185,117 +186,28 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(updateSliderPosition, 100);
     }
 
-    // 6.5. Dynamic Portfolio Grid with Standardized Month 0 -> Month N Growth Scale Telemetry
-    const portfolioGrid = document.getElementById('portfolio-grid');
+    // 6.5. Simple Client Works Interactive Growth Graph (X: Month 1..N, Y: L1..Ln)
+    const cwBrandButtons = document.getElementById('cw-brand-buttons');
+    const cwChartCanvas = document.getElementById('cw-chart-canvas');
     const filterButtons = document.querySelectorAll('.filter-btn');
-    const lensButtons = document.querySelectorAll('.growth-lens-btn');
-    const growthModal = document.getElementById('growth-modal');
-    const growthModalContent = document.getElementById('growth-modal-content');
-    const growthModalClose = document.getElementById('growth-modal-close');
 
-    if (portfolioGrid && filterButtons.length > 0) {
+    if (cwBrandButtons && cwChartCanvas) {
+        const cwBrandCount = document.getElementById('cw-brand-count');
+        const cwBrandLogo = document.getElementById('cw-brand-logo');
+        const cwBrandSector = document.getElementById('cw-brand-sector');
+        const cwBrandName = document.getElementById('cw-brand-name');
+        const cwBrandDesc = document.getElementById('cw-brand-desc');
+        const cwStatMonths = document.getElementById('cw-stat-months');
+        const cwStatLevel = document.getElementById('cw-stat-level');
+        const cwBrandTags = document.getElementById('cw-brand-tags');
+        const cwChartStage = document.getElementById('cw-chart-stage');
+        const cwTooltip = document.getElementById('cw-chart-tooltip');
+        const cwPrevBtn = document.getElementById('cw-prev-brand');
+        const cwNextBtn = document.getElementById('cw-next-brand');
+
         let activeFilter = 'all';
-        let activeMetric = 'followers';
-
-        const METRIC_META = {
-            followers: { label: 'Followers', short: 'Followers', unit: '', icon: 'fa-users', color: '#00f2fe' },
-            reach: { label: 'Monthly Reach', short: 'Reach', unit: '', icon: 'fa-chart-area', color: '#9ada00' },
-            leads: { label: 'Monthly Leads', short: 'Leads', unit: '/mo', icon: 'fa-bullseye', color: '#c084fc' },
-            engagement: { label: 'Engagement Rate', short: 'Eng.', unit: '%', icon: 'fa-bolt', color: '#00f2fe' }
-        };
-
-        const formatMetricValue = (val, metricKey) => {
-            if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
-            const num = Number(val);
-            if (metricKey === 'engagement') return `${num.toFixed(1)}%`;
-            if (num >= 1000000) return `${(num / 1000000).toFixed(num >= 10000000 ? 1 : 2).replace(/\.00$/, '')}M`;
-            if (num >= 10000) return `${(num / 1000).toFixed(0)}K`;
-            if (num >= 1000) return `${(num / 1000).toFixed(1).replace(/\.0$/, '')}K`;
-            return num.toLocaleString();
-        };
-
-        const formatGrowthBadge = (m0, mN) => {
-            if (!m0 || m0 <= 0) return mN > 0 ? `+${mN}` : '0%';
-            const ratio = mN / m0;
-            if (ratio >= 2.0) return `${ratio.toFixed(1)}×`;
-            const pct = Math.round(((mN - m0) / m0) * 100);
-            return `${pct >= 0 ? '+' : ''}${pct}%`;
-        };
-
-        const buildCurvePoints = (metricData, months = 6) => {
-            if (Array.isArray(metricData.curve) && metricData.curve.length >= 2) {
-                return metricData.curve.map(Number);
-            }
-            const steps = Math.max(4, Math.min(months, 12));
-            const m0 = Number(metricData.m0) || 0;
-            const mN = Number(metricData.mN) || m0;
-            const pts = [];
-            for (let i = 0; i <= steps; i++) {
-                const t = i / steps;
-                // Smooth compounding growth curve from Month 0 -> Month N
-                const eased = Math.pow(t, 1.32);
-                pts.push(m0 + (mN - m0) * eased);
-            }
-            return pts;
-        };
-
-        const buildGrowthSvg = (points, color, uid, width = 280, height = 74, showDots = false) => {
-            const padX = 10;
-            const padTop = 12;
-            const padBottom = 10;
-            const usableW = width - padX * 2;
-            const usableH = height - padTop - padBottom;
-            const minV = Math.min(...points) * 0.85;
-            const maxV = Math.max(...points, minV + 1);
-            const range = Math.max(0.0001, maxV - minV);
-
-            const coords = points.map((v, i) => {
-                const x = padX + (i / (points.length - 1)) * usableW;
-                const y = padTop + usableH - ((v - minV) / range) * usableH;
-                return { x, y };
-            });
-
-            // Smooth cubic bezier path through points
-            let linePath = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
-            for (let i = 0; i < coords.length - 1; i++) {
-                const p0 = coords[i];
-                const p1 = coords[i + 1];
-                const cx = ((p0.x + p1.x) / 2).toFixed(1);
-                linePath += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
-            }
-
-            const last = coords[coords.length - 1];
-            const first = coords[0];
-            const areaPath = `${linePath} L ${last.x.toFixed(1)} ${(height - padBottom).toFixed(1)} L ${first.x.toFixed(1)} ${(height - padBottom).toFixed(1)} Z`;
-
-            const milestoneDots = showDots
-                ? coords.map((c, idx) => `
-                    <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${idx === coords.length - 1 ? 5 : 3.2}"
-                        fill="${idx === coords.length - 1 ? color : '#071215'}" stroke="${color}" stroke-width="2" />
-                  `).join('')
-                : `
-                    <circle cx="${first.x.toFixed(1)}" cy="${first.y.toFixed(1)}" r="3.2" fill="#071215" stroke="${color}" stroke-width="2" />
-                    <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="7.5" fill="${color}" opacity="0.22" class="growth-end-pulse" />
-                    <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="4.2" fill="${color}" />
-                  `;
-
-            return `
-                <svg class="growth-spark-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="gfill-${uid}" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="${color}" stop-opacity="0.34" />
-                            <stop offset="100%" stop-color="${color}" stop-opacity="0.01" />
-                        </linearGradient>
-                    </defs>
-                    <line x1="${padX}" y1="${padTop}" x2="${width - padX}" y2="${padTop}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 4" />
-                    <line x1="${padX}" y1="${(height / 2).toFixed(1)}" x2="${width - padX}" y2="${(height / 2).toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 4" />
-                    <line x1="${padX}" y1="${height - padBottom}" x2="${width - padX}" y2="${height - padBottom}" stroke="rgba(255,255,255,0.09)" />
-                    <path d="${areaPath}" fill="url(#gfill-${uid})" />
-                    <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" class="growth-spark-line" pathLength="100" />
-                    ${milestoneDots}
-                </svg>
-            `;
-        };
+        let filteredWorks = [...worksData];
+        let activeBrandIdx = 0;
 
         const getLogoUrl = (logoName) => {
             if (!logoName) return null;
@@ -308,243 +220,480 @@ document.addEventListener('DOMContentLoaded', () => {
             return brandLogos[path] || null;
         };
 
-        const openGrowthModal = (work, initialMetric = activeMetric) => {
-            if (!growthModal || !growthModalContent) return;
-            const g = work.growth;
+        const formatLevel = (val) => {
+            const num = Number(val);
+            if (Number.isNaN(num)) return 'L1';
+            return `L${Number.isInteger(num) ? num : num.toFixed(1)}`;
+        };
+
+        const renderGraph = (work) => {
+            if (!work) return;
+            const curve = Array.isArray(work.indexCurve) && work.indexCurve.length > 0
+                ? work.indexCurve.map(Number)
+                : [1, 2, 3, 4, 5];
+
+            const monthCount = curve.length;
+            const minLevel = 1;
+            const maxLevel = Math.max(5, Math.ceil(Math.max(...curve)));
+            const startLevel = curve[0];
+            const endLevel = curve[monthCount - 1];
             const logoUrl = getLogoUrl(work.logo);
 
-            const renderModalBody = (metricKey) => {
-                const meta = METRIC_META[metricKey];
-                const mData = g[metricKey];
-                const pts = buildCurvePoints(mData, g.months);
-                const badge = formatGrowthBadge(mData.m0, mData.mN);
-                const svg = buildGrowthSvg(pts, meta.color, `modal-${metricKey}`, 560, 175, true);
+            // Update Brand Header Info
+            if (cwBrandLogo) {
+                cwBrandLogo.innerHTML = logoUrl
+                    ? `<img src="${logoUrl}" alt="${work.title} Logo" />`
+                    : `<span>${work.initials || work.title.slice(0, 2).toUpperCase()}</span>`;
+            }
+            if (cwBrandSector) cwBrandSector.textContent = work.sector || '';
+            if (cwBrandName) cwBrandName.textContent = work.title || '';
+            if (cwBrandDesc) cwBrandDesc.textContent = work.desc || '';
+            if (cwStatMonths) cwStatMonths.textContent = `Month 1 → Month ${monthCount}`;
+            if (cwStatLevel) cwStatLevel.textContent = `${formatLevel(startLevel)} → ${formatLevel(endLevel)}`;
+            if (cwBrandTags) {
+                cwBrandTags.innerHTML = (work.tags || []).map(tag => `<span>${tag}</span>`).join('');
+            }
 
-                const paramRows = Object.keys(METRIC_META).map((key) => {
-                    const pm = METRIC_META[key];
-                    const d = g[key];
-                    const m0Ratio = d.mN > 0 ? Math.max(8, Math.min(92, (d.m0 / d.mN) * 100)) : 20;
-                    const delta = formatGrowthBadge(d.m0, d.mN);
-                    return `
-                        <button type="button" class="gm-param-card ${key === metricKey ? 'active' : ''}" data-modal-metric="${key}">
-                            <div class="gm-param-top">
-                                <span class="gm-param-label"><i class="fas ${pm.icon}"></i> ${pm.label}</span>
-                                <span class="gm-param-delta">${delta}</span>
-                            </div>
-                            <div class="gm-scale-bars">
-                                <div class="gm-bar-row">
-                                    <span>M0</span>
-                                    <div class="gm-bar-track"><div class="gm-bar-fill gm-bar-m0" style="width:${m0Ratio.toFixed(1)}%"></div></div>
-                                    <strong>${formatMetricValue(d.m0, key)}</strong>
-                                </div>
-                                <div class="gm-bar-row">
-                                    <span>M${g.months}</span>
-                                    <div class="gm-bar-track"><div class="gm-bar-fill gm-bar-mn" style="width:100%; background:${pm.color};"></div></div>
-                                    <strong>${formatMetricValue(d.mN, key)}</strong>
-                                </div>
-                            </div>
-                        </button>
-                    `;
-                }).join('');
+            // Build Crisp Responsive SVG Graph
+            const isNarrow = window.innerWidth <= 640;
+            const svgW = 860;
+            const svgH = 340;
+            const padLeft = 66;
+            const padRight = 38;
+            const padTop = 34;
+            const padBottom = 56;
+            const plotW = svgW - padLeft - padRight;
+            const plotH = svgH - padTop - padBottom;
 
-                const monthLabels = pts.map((_, i) => {
-                    const mIdx = Math.round((i / (pts.length - 1)) * g.months);
-                    return `<span>M${mIdx}</span>`;
-                }).join('');
-
-                growthModalContent.innerHTML = `
-                    <div class="gm-header">
-                        <div class="gm-brand-wrap">
-                            <div class="gm-logo-box">
-                                ${logoUrl ? `<img src="${logoUrl}" alt="${work.title} Logo" />` : `<span>${work.initials}</span>`}
-                            </div>
-                            <div>
-                                <span class="gm-sector">${work.sector}</span>
-                                <h3 id="growth-modal-title">${work.title}</h3>
-                            </div>
-                        </div>
-                        <span class="gm-timeline-pill"><i class="fas fa-clock"></i> Month 0 &rarr; Month ${g.months}</span>
-                    </div>
-
-                    <p class="gm-desc">${work.desc}</p>
-
-                    <div class="gm-hero-chart">
-                        <div class="gm-chart-header">
-                            <div>
-                                <span class="gm-chart-kicker">${meta.label} Trajectory</span>
-                                <div class="gm-chart-nums">
-                                    <span class="gm-num-m0">M0: ${formatMetricValue(mData.m0, metricKey)}</span>
-                                    <i class="fas fa-arrow-right"></i>
-                                    <span class="gm-num-mn" style="color:${meta.color};">M${g.months}: ${formatMetricValue(mData.mN, metricKey)}</span>
-                                </div>
-                            </div>
-                            <span class="gm-growth-pill" style="background:${meta.color};">${badge} Growth</span>
-                        </div>
-                        <div class="gm-svg-wrap">${svg}</div>
-                        <div class="gm-axis-labels">${monthLabels}</div>
-                    </div>
-
-                    <div class="gm-params-grid">
-                        ${paramRows}
-                    </div>
-                `;
-
-                growthModalContent.querySelectorAll('.gm-param-card').forEach(btn => {
-                    btn.addEventListener('click', () => renderModalBody(btn.dataset.modalMetric));
-                });
+            const levelSpan = Math.max(1, maxLevel - minLevel);
+            const getY = (lvl) => padTop + plotH - ((lvl - minLevel) / levelSpan) * plotH;
+            const getX = (idx) => {
+                if (monthCount === 1) return padLeft + plotW / 2;
+                return padLeft + (idx / (monthCount - 1)) * plotW;
             };
 
-            renderModalBody(initialMetric);
-            growthModal.classList.add('open');
-            growthModal.setAttribute('aria-hidden', 'false');
-            document.body.style.overflow = 'hidden';
-        };
+            const coords = curve.map((lvl, idx) => ({
+                x: getX(idx),
+                y: getY(lvl),
+                month: idx + 1,
+                level: lvl
+            }));
 
-        const closeGrowthModal = () => {
-            if (!growthModal) return;
-            growthModal.classList.remove('open');
-            growthModal.setAttribute('aria-hidden', 'true');
-            document.body.style.overflow = '';
-        };
-
-        if (growthModal && growthModalClose) {
-            growthModalClose.addEventListener('click', closeGrowthModal);
-            growthModal.addEventListener('click', (e) => {
-                if (e.target === growthModal) closeGrowthModal();
-            });
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && growthModal.classList.contains('open')) {
-                    closeGrowthModal();
-                }
-            });
-        }
-
-        const renderWorks = (filterCategory = activeFilter, metricKey = activeMetric) => {
-            portfolioGrid.innerHTML = '';
-
-            const filteredWorks = filterCategory === 'all'
-                ? worksData
-                : worksData.filter(work => work.category === filterCategory);
-
-            const meta = METRIC_META[metricKey] || METRIC_META.followers;
-
-            filteredWorks.forEach((work, index) => {
-                const g = work.growth;
-                const mData = g[metricKey];
-                const badge = formatGrowthBadge(mData.m0, mData.mN);
-                const pts = buildCurvePoints(mData, g.months);
-                const svg = buildGrowthSvg(pts, meta.color, `${metricKey}-${index}`, 280, 74, false);
-                const logoUrl = getLogoUrl(work.logo);
-
-                const miniParamsHTML = Object.keys(METRIC_META).map((key) => {
-                    const pm = METRIC_META[key];
-                    const d = g[key];
-                    const m0Pct = d.mN > 0 ? Math.max(10, Math.min(88, (d.m0 / d.mN) * 100)) : 20;
-                    return `
-                        <div class="gt-mini-stat ${key === metricKey ? 'is-active' : ''}">
-                            <div class="gt-mini-head">
-                                <span>${pm.short}</span>
-                                <strong>${formatGrowthBadge(d.m0, d.mN)}</strong>
-                            </div>
-                            <div class="gt-mini-vals">${formatMetricValue(d.m0, key)} &rarr; ${formatMetricValue(d.mN, key)}</div>
-                            <div class="gt-mini-bar">
-                                <span class="gt-mini-m0" style="width:${m0Pct.toFixed(0)}%"></span>
-                                <span class="gt-mini-mn" style="background:${pm.color}"></span>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-
-                const tagsHTML = work.tags.map(tag => `<span>${tag}</span>`).join('');
-
-                const card = document.createElement('article');
-                card.className = 'portfolio-card growth-telemetry-card fade-in';
-                card.style.animationDelay = `${Math.min(index, 12) * 0.03}s`;
-
-                card.innerHTML = `
-                    <div class="gt-card-top">
-                        <div class="gt-brand-identity">
-                            <div class="gt-logo-badge project-${work.category}">
-                                ${logoUrl ? `<img src="${logoUrl}" alt="${work.title} Logo" />` : `<span>${work.initials}</span>`}
-                            </div>
-                            <div class="gt-brand-titles">
-                                <span class="project-category">${work.sector}</span>
-                                <h3>${work.title}</h3>
-                            </div>
-                        </div>
-                        <span class="gt-months-badge">M0 &rarr; M${g.months}</span>
-                    </div>
-
-                    <div class="gt-chart-panel">
-                        <div class="gt-chart-meta">
-                            <span class="gt-metric-name"><i class="fas ${meta.icon}" style="color:${meta.color}"></i> ${meta.label}</span>
-                            <span class="gt-growth-chip" style="--chip-color:${meta.color}">${badge}</span>
-                        </div>
-                        <div class="gt-svg-stage">
-                            ${svg}
-                        </div>
-                        <div class="gt-scale-readout">
-                            <div class="gt-point">
-                                <span class="gt-point-label">Month 0</span>
-                                <strong class="gt-point-val">${formatMetricValue(mData.m0, metricKey)}</strong>
-                            </div>
-                            <div class="gt-scale-arrow"><i class="fas fa-arrow-trend-up" style="color:${meta.color}"></i></div>
-                            <div class="gt-point gt-point-end">
-                                <span class="gt-point-label">Month ${g.months}</span>
-                                <strong class="gt-point-val" style="color:${meta.color}">${formatMetricValue(mData.mN, metricKey)}</strong>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="gt-mini-grid">
-                        ${miniParamsHTML}
-                    </div>
-
-                    <div class="gt-card-body">
-                        <p>${work.desc}</p>
-                        <div class="project-tech">
-                            ${tagsHTML}
-                        </div>
-                        <button type="button" class="gt-inspect-btn">
-                            <span>Full M0 &rarr; M${g.months} Scorecard</span>
-                            <i class="fas fa-up-right-from-square"></i>
-                        </button>
-                    </div>
+            // Horizontal Y-Axis Gridlines & Labels: L1, L2, L3, ... Ln
+            let yGridSvg = '';
+            for (let lvl = minLevel; lvl <= maxLevel; lvl++) {
+                const y = getY(lvl);
+                const isBase = lvl === minLevel;
+                yGridSvg += `
+                    <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${(svgW - padRight).toFixed(1)}" y2="${y.toFixed(1)}"
+                        stroke="${isBase ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.08)'}"
+                        stroke-width="${isBase ? '1.3' : '1'}"
+                        ${isBase ? '' : 'stroke-dasharray="4 5"'} />
+                    <text x="${padLeft - 14}" y="${(y + 4).toFixed(1)}"
+                        text-anchor="end" class="cw-axis-tick cw-y-tick">L${lvl}</text>
                 `;
+            }
 
-                card.querySelector('.gt-inspect-btn').addEventListener('click', () => openGrowthModal(work, activeMetric));
-                portfolioGrid.appendChild(card);
+            // Vertical X-Axis Ticks & Labels: Month 1, Month 2, ... Month N
+            const useCompactX = monthCount >= 9 || (isNarrow && monthCount >= 7);
+            let xGridSvg = '';
+            coords.forEach((pt) => {
+                const label = useCompactX ? `M${pt.month}` : `Month ${pt.month}`;
+                xGridSvg += `
+                    <line x1="${pt.x.toFixed(1)}" y1="${padTop}" x2="${pt.x.toFixed(1)}" y2="${(padTop + plotH).toFixed(1)}"
+                        stroke="rgba(255,255,255,0.04)" stroke-width="1" />
+                    <line x1="${pt.x.toFixed(1)}" y1="${(padTop + plotH).toFixed(1)}" x2="${pt.x.toFixed(1)}" y2="${(padTop + plotH + 6).toFixed(1)}"
+                        stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+                    <text x="${pt.x.toFixed(1)}" y="${(padTop + plotH + 25).toFixed(1)}"
+                        text-anchor="middle" class="cw-axis-tick cw-x-tick">${label}</text>
+                `;
             });
+
+            // Smooth curve path
+            let linePath = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
+            for (let i = 0; i < coords.length - 1; i++) {
+                const p0 = coords[i];
+                const p1 = coords[i + 1];
+                const cx = ((p0.x + p1.x) / 2).toFixed(1);
+                linePath += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+            }
+
+            const first = coords[0];
+            const last = coords[coords.length - 1];
+            const baseY = (padTop + plotH).toFixed(1);
+            const areaPath = `${linePath} L ${last.x.toFixed(1)} ${baseY} L ${first.x.toFixed(1)} ${baseY} Z`;
+
+            // Data point nodes + value labels
+            const pointsSvg = coords.map((pt, idx) => {
+                const isLast = idx === coords.length - 1;
+                const isFirst = idx === 0;
+                const lvlStr = formatLevel(pt.level);
+                return `
+                    <g class="cw-point-group" data-idx="${idx}" tabindex="0" role="button"
+                       aria-label="Month ${pt.month}: ${lvlStr}">
+                        <line class="cw-point-guide" x1="${pt.x.toFixed(1)}" y1="${pt.y.toFixed(1)}" x2="${pt.x.toFixed(1)}" y2="${baseY}" />
+                        <circle class="cw-point-hit" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="16" fill="transparent" />
+                        ${isLast ? `<circle class="cw-point-pulse" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="11" />` : ''}
+                        <circle class="cw-point-dot ${isLast ? 'is-last' : ''}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${isLast ? 6.5 : 5}" />
+                        <text class="cw-point-val ${isFirst || isLast ? 'is-pinned' : ''}" x="${pt.x.toFixed(1)}" y="${(pt.y - 13).toFixed(1)}" text-anchor="middle">${lvlStr}</text>
+                    </g>
+                `;
+            }).join('');
+
+            const uid = `cw-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+
+            cwChartCanvas.innerHTML = `
+                <svg class="cw-graph-svg" viewBox="0 0 ${svgW} ${svgH}" role="img"
+                     aria-label="${work.title} growth graph from Month 1 (${formatLevel(startLevel)}) to Month ${monthCount} (${formatLevel(endLevel)})">
+                    <defs>
+                        <linearGradient id="${uid}-stroke" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#00f2fe" />
+                            <stop offset="100%" stop-color="#9ada00" />
+                        </linearGradient>
+                        <linearGradient id="${uid}-fill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#00f2fe" stop-opacity="0.30" />
+                            <stop offset="65%" stop-color="#9ada00" stop-opacity="0.09" />
+                            <stop offset="100%" stop-color="#9ada00" stop-opacity="0.00" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Y-Axis Vertical Line -->
+                    <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${baseY}" stroke="rgba(255,255,255,0.2)" stroke-width="1.3" />
+
+                    ${yGridSvg}
+                    ${xGridSvg}
+
+                    <!-- Axis Titles -->
+                    <text x="18" y="${(padTop + plotH / 2).toFixed(1)}" text-anchor="middle"
+                        transform="rotate(-90 18 ${(padTop + plotH / 2).toFixed(1)})"
+                        class="cw-axis-title">INDEX (L1 – L${maxLevel})</text>
+                    <text x="${(padLeft + plotW / 2).toFixed(1)}" y="${(svgH - 8).toFixed(1)}"
+                        text-anchor="middle" class="cw-axis-title">TIMELINE (MONTH 1 – MONTH ${monthCount})</text>
+
+                    <!-- Area & Animated Growth Line -->
+                    <path d="${areaPath}" fill="url(#${uid}-fill)" class="cw-area-fill" />
+                    <path d="${linePath}" fill="none" stroke="url(#${uid}-stroke)" stroke-width="3.5"
+                        stroke-linecap="round" stroke-linejoin="round" class="cw-growth-line" pathLength="100" />
+
+                    ${pointsSvg}
+                </svg>
+            `;
+
+            if (cwTooltip) cwTooltip.classList.remove('visible');
+
+            // Bind hover/focus/tap tooltip on each plotted month point
+            const pointGroups = cwChartCanvas.querySelectorAll('.cw-point-group');
+            const showPointTip = (group) => {
+                if (!cwTooltip || !cwChartStage) return;
+                const idx = Number(group.dataset.idx);
+                const pt = coords[idx];
+                if (!pt) return;
+
+                pointGroups.forEach(g => g.classList.remove('is-hovered'));
+                group.classList.add('is-hovered');
+
+                const pctX = (pt.x / svgW) * 100;
+                const pctY = (pt.y / svgH) * 100;
+                cwTooltip.innerHTML = `
+                    <span class="cw-tip-month">Month ${pt.month}</span>
+                    <strong class="cw-tip-level">${formatLevel(pt.level)}</strong>
+                `;
+                cwTooltip.style.left = `${Math.max(10, Math.min(90, pctX))}%`;
+                cwTooltip.style.top = `${Math.max(12, pctY)}%`;
+                cwTooltip.classList.add('visible');
+            };
+
+            const hidePointTip = () => {
+                pointGroups.forEach(g => g.classList.remove('is-hovered'));
+                if (cwTooltip) cwTooltip.classList.remove('visible');
+            };
+
+            pointGroups.forEach(group => {
+                group.addEventListener('mouseenter', () => showPointTip(group));
+                group.addEventListener('focus', () => showPointTip(group));
+                group.addEventListener('click', () => showPointTip(group));
+                group.addEventListener('mouseleave', hidePointTip);
+                group.addEventListener('blur', hidePointTip);
+            });
+        };
+
+        const selectBrand = (index) => {
+            if (!filteredWorks.length) return;
+            activeBrandIdx = (index + filteredWorks.length) % filteredWorks.length;
+
+            cwBrandButtons.querySelectorAll('.cw-brand-btn').forEach((btn, idx) => {
+                const isActive = idx === activeBrandIdx;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+
+            renderGraph(filteredWorks[activeBrandIdx]);
+        };
+
+        const renderBrandButtons = () => {
+            cwBrandButtons.innerHTML = '';
+            if (cwBrandCount) {
+                cwBrandCount.textContent = `${filteredWorks.length} ${filteredWorks.length === 1 ? 'Brand' : 'Brands'}`;
+            }
+
+            filteredWorks.forEach((work, idx) => {
+                const logoUrl = getLogoUrl(work.logo);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `cw-brand-btn${idx === activeBrandIdx ? ' active' : ''}`;
+                btn.setAttribute('role', 'tab');
+                btn.setAttribute('aria-selected', idx === activeBrandIdx ? 'true' : 'false');
+                btn.innerHTML = `
+                    <span class="cw-btn-thumb">
+                        ${logoUrl ? `<img src="${logoUrl}" alt="" loading="lazy" />` : `<span>${work.initials || work.title.slice(0, 2)}</span>`}
+                    </span>
+                    <span class="cw-btn-label">${work.title}</span>
+                `;
+                btn.addEventListener('click', () => selectBrand(idx));
+                cwBrandButtons.appendChild(btn);
+            });
+        };
+
+        const applyCategoryFilter = (category) => {
+            activeFilter = category;
+            filteredWorks = category === 'all'
+                ? [...worksData]
+                : worksData.filter(w => w.category === category);
+            activeBrandIdx = 0;
+            renderBrandButtons();
+            if (filteredWorks.length > 0) {
+                renderGraph(filteredWorks[0]);
+            }
         };
 
         filterButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 filterButtons.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                activeFilter = btn.dataset.filter;
-
-                portfolioGrid.style.opacity = '0';
-                setTimeout(() => {
-                    renderWorks(activeFilter, activeMetric);
-                    portfolioGrid.style.opacity = '1';
-                }, 140);
+                applyCategoryFilter(btn.dataset.filter);
             });
         });
 
-        lensButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                lensButtons.forEach(b => {
-                    b.classList.remove('active');
-                    b.setAttribute('aria-selected', 'false');
+        if (cwPrevBtn) cwPrevBtn.addEventListener('click', () => selectBrand(activeBrandIdx - 1));
+        if (cwNextBtn) cwNextBtn.addEventListener('click', () => selectBrand(activeBrandIdx + 1));
+
+        // Re-render axis label density smoothly on resize
+        let cwResizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(cwResizeTimer);
+            cwResizeTimer = setTimeout(() => {
+                if (filteredWorks[activeBrandIdx]) {
+                    renderGraph(filteredWorks[activeBrandIdx]);
+                }
+            }, 160);
+        });
+
+        applyCategoryFilter('all');
+    }
+
+    // 6.6. Director's Spotlight Interactive Work Showcase (Client Works Page)
+    const directorStage = document.getElementById('director-stage');
+    const directorDock = document.getElementById('director-dock');
+
+    if (directorStage && directorDock) {
+        const deviceEl = document.getElementById('director-device');
+        const videoEl = document.getElementById('director-video');
+        const platformBadgeEl = document.getElementById('director-platform-badge');
+        const playToggleBtn = document.getElementById('director-play-toggle');
+        const screenLogoEl = document.getElementById('director-screen-logo');
+        const screenTitleEl = document.getElementById('director-screen-title');
+        const screenSubEl = document.getElementById('director-screen-sub');
+        const screenOpenEl = document.getElementById('director-screen-open');
+
+        const idxEl = document.getElementById('director-idx');
+        const totalEl = document.getElementById('director-total');
+        const prevBtn = document.getElementById('director-prev');
+        const nextBtn = document.getElementById('director-next');
+        const brandLogoEl = document.getElementById('director-brand-logo');
+        const industryTagEl = document.getElementById('director-industry-tag');
+        const brandTitleEl = document.getElementById('director-brand-title');
+        const captionEl = document.getElementById('director-caption');
+        const tagsEl = document.getElementById('director-tags');
+        const watchBtnEl = document.getElementById('director-watch-btn');
+        const filterTabs = document.querySelectorAll('.director-tab');
+
+        const resolveShowcaseLogo = (logoFile) => {
+            if (!logoFile) return '';
+            return brandLogos[`/src/assets/brands/processed/${logoFile}`] || '';
+        };
+
+        let activePlatform = 'all';
+        let filteredItems = [...showcaseData];
+        let activeIdx = 0;
+
+        const updatePlayIcon = (isPlaying) => {
+            if (!playToggleBtn) return;
+            playToggleBtn.innerHTML = isPlaying ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
+            playToggleBtn.setAttribute('aria-label', isPlaying ? 'Pause preview' : 'Play preview');
+        };
+
+        const renderSpotlight = (index, animate = true) => {
+            if (!filteredItems.length) return;
+            activeIdx = (index + filteredItems.length) % filteredItems.length;
+            const item = filteredItems[activeIdx];
+            const logoUrl = resolveShowcaseLogo(item.logoFile);
+            const isYT = item.platform === 'youtube';
+
+            const applyContent = () => {
+                if (deviceEl) {
+                    deviceEl.classList.toggle('device-mode-youtube', isYT);
+                    deviceEl.classList.toggle('device-mode-reel', !isYT);
+                }
+
+                if (videoEl) {
+                    if (videoEl.getAttribute('src') !== item.video) {
+                        videoEl.setAttribute('src', item.video);
+                        videoEl.load();
+                    }
+                    videoEl.play().then(() => updatePlayIcon(true)).catch(() => updatePlayIcon(false));
+                }
+
+                if (platformBadgeEl) {
+                    platformBadgeEl.className = `director-platform-badge ${isYT ? 'is-youtube' : 'is-instagram'}`;
+                    platformBadgeEl.innerHTML = isYT
+                        ? '<i class="fab fa-youtube"></i> YouTube Channel'
+                        : '<i class="fab fa-instagram"></i> Instagram Reel';
+                }
+
+                if (screenLogoEl) {
+                    screenLogoEl.src = logoUrl;
+                    screenLogoEl.alt = `${item.title} Logo`;
+                }
+                if (screenTitleEl) screenTitleEl.textContent = item.title;
+                if (screenSubEl) screenSubEl.textContent = `${item.industry} · ${item.platformLabel}`;
+                if (screenOpenEl) screenOpenEl.href = item.url;
+
+                if (idxEl) idxEl.textContent = String(activeIdx + 1).padStart(2, '0');
+                if (totalEl) totalEl.textContent = String(filteredItems.length).padStart(2, '0');
+
+                if (brandLogoEl) {
+                    brandLogoEl.src = logoUrl;
+                    brandLogoEl.alt = `${item.title} Logo`;
+                }
+                if (industryTagEl) industryTagEl.textContent = `${item.industry} · ${item.platformLabel}`;
+                if (brandTitleEl) brandTitleEl.textContent = item.title;
+                if (captionEl) captionEl.textContent = item.caption;
+                if (tagsEl) {
+                    tagsEl.innerHTML = item.tags.map(t => `<span>${t}</span>`).join('');
+                }
+                if (watchBtnEl) {
+                    watchBtnEl.href = item.url;
+                    watchBtnEl.className = `btn btn-primary director-watch-btn ${isYT ? 'is-youtube' : 'is-instagram'}`;
+                    watchBtnEl.innerHTML = isYT
+                        ? '<i class="fab fa-youtube"></i> <span>Visit YouTube Channel</span>'
+                        : '<i class="fab fa-instagram"></i> <span>Watch Reel on Instagram</span>';
+                }
+
+                directorDock.querySelectorAll('.director-dock-item').forEach((btn, idx) => {
+                    const isActive = idx === activeIdx;
+                    btn.classList.toggle('active', isActive);
+                    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
                 });
-                btn.classList.add('active');
-                btn.setAttribute('aria-selected', 'true');
-                activeMetric = btn.dataset.metric;
-                renderWorks(activeFilter, activeMetric);
+            };
+
+            if (animate) {
+                directorStage.classList.add('is-switching');
+                setTimeout(() => {
+                    applyContent();
+                    directorStage.classList.remove('is-switching');
+                }, 150);
+            } else {
+                applyContent();
+            }
+        };
+
+        const renderDock = () => {
+            directorDock.innerHTML = '';
+            filteredItems.forEach((item, idx) => {
+                const logoUrl = resolveShowcaseLogo(item.logoFile);
+                const isYT = item.platform === 'youtube';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `director-dock-item${idx === activeIdx ? ' active' : ''}`;
+                btn.setAttribute('role', 'option');
+                btn.setAttribute('aria-selected', idx === activeIdx ? 'true' : 'false');
+
+                btn.innerHTML = `
+                    <div class="director-dock-thumb">
+                        <img src="${logoUrl}" alt="${item.title} Logo" loading="lazy" />
+                        <span class="director-dock-plat ${isYT ? 'is-youtube' : 'is-instagram'}" aria-hidden="true">
+                            <i class="fab ${isYT ? 'fa-youtube' : 'fa-instagram'}"></i>
+                        </span>
+                    </div>
+                    <div class="director-dock-meta">
+                        <strong>${item.title}</strong>
+                        <span>${item.industry}</span>
+                    </div>
+                `;
+
+                btn.addEventListener('click', () => {
+                    renderSpotlight(idx, true);
+                });
+
+                directorDock.appendChild(btn);
+            });
+        };
+
+        const setPlatformFilter = (platform) => {
+            activePlatform = platform;
+            filteredItems = platform === 'all'
+                ? [...showcaseData]
+                : showcaseData.filter(i => i.platform === platform);
+            activeIdx = 0;
+            renderDock();
+            renderSpotlight(0, false);
+        };
+
+        filterTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                filterTabs.forEach(t => {
+                    t.classList.remove('active');
+                    t.setAttribute('aria-selected', 'false');
+                });
+                tab.classList.add('active');
+                tab.setAttribute('aria-selected', 'true');
+                setPlatformFilter(tab.dataset.platform);
             });
         });
 
-        renderWorks();
+        if (prevBtn) prevBtn.addEventListener('click', () => renderSpotlight(activeIdx - 1, true));
+        if (nextBtn) nextBtn.addEventListener('click', () => renderSpotlight(activeIdx + 1, true));
+
+        if (playToggleBtn && videoEl) {
+            playToggleBtn.addEventListener('click', () => {
+                if (videoEl.paused) {
+                    videoEl.play().then(() => updatePlayIcon(true)).catch(() => {});
+                } else {
+                    videoEl.pause();
+                    updatePlayIcon(false);
+                }
+            });
+        }
+
+        directorStage.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                renderSpotlight(activeIdx + 1, true);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                renderSpotlight(activeIdx - 1, true);
+            }
+        });
+
+        // Update filter counts dynamically
+        const cAll = document.getElementById('director-count-all');
+        const cIg = document.getElementById('director-count-ig');
+        const cYt = document.getElementById('director-count-yt');
+        if (cAll) cAll.textContent = showcaseData.length;
+        if (cIg) cIg.textContent = showcaseData.filter(i => i.platform === 'instagram').length;
+        if (cYt) cYt.textContent = showcaseData.filter(i => i.platform === 'youtube').length;
+
+        setPlatformFilter('all');
     }
 
     // 6.8. Dynamic Brands Showcase Marquee Rendering

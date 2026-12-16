@@ -124,548 +124,183 @@
                     </div>
                 </div>
 
-                <!-- Standardized Growth Scale Parameter Switcher (Month 0 -> Month N) -->
-                <div class="growth-lens-bar" id="growth-lens-bar">
-                    <div class="growth-lens-info">
-                        <span class="growth-lens-dot" aria-hidden="true"></span>
-                        <span>Growth Scale Parameter <strong>(Month 0 &rarr; Month N)</strong></span>
+                <!-- Brand Selector Buttons (above graph) -->
+                <div class="cw-brand-selector-wrap" aria-label="Select a brand to view its growth graph">
+                    <div class="cw-brand-selector-head">
+                        <span class="cw-selector-label"><i class="fas fa-layer-group"></i> Choose a Brand</span>
+                        <span class="cw-selector-count" id="cw-brand-count">39 Brands</span>
                     </div>
-                    <div class="growth-lens-pills" role="tablist" aria-label="Growth scale metric parameter">
-                        <button type="button" class="growth-lens-btn active" data-metric="followers" role="tab" aria-selected="true">
-                            <i class="fas fa-users"></i> Followers
-                        </button>
-                        <button type="button" class="growth-lens-btn" data-metric="reach" role="tab" aria-selected="false">
-                            <i class="fas fa-chart-area"></i> Monthly Reach
-                        </button>
-                        <button type="button" class="growth-lens-btn" data-metric="leads" role="tab" aria-selected="false">
-                            <i class="fas fa-bullseye"></i> Monthly Leads
-                        </button>
-                        <button type="button" class="growth-lens-btn" data-metric="engagement" role="tab" aria-selected="false">
-                            <i class="fas fa-bolt"></i> Engagement %
-                        </button>
+                    <div class="cw-brand-buttons" id="cw-brand-buttons" role="tablist" aria-label="Client brands">
+                        <!-- Brand buttons rendered dynamically by main.js -->
                     </div>
                 </div>
 
-                <div class="grid-3-col portfolio-grid" id="portfolio-grid">
-                    <!-- Client works with Month 0 -> Month N growth scale cards rendered by main.js -->
+                <!-- Simple Interactive Growth Graph Panel (X: Month 1..N, Y: L1..Ln) -->
+                <div class="cw-graph-card" id="cw-graph-card">
+                    <div class="cw-graph-header">
+                        <div class="cw-brand-summary">
+                            <div class="cw-brand-logo" id="cw-brand-logo"></div>
+                            <div class="cw-brand-info">
+                                <span class="cw-brand-sector" id="cw-brand-sector">Insurance · Social Media</span>
+                                <h2 class="cw-brand-name" id="cw-brand-name">Zenisk Insurance</h2>
+                                <p class="cw-brand-desc" id="cw-brand-desc"></p>
+                            </div>
+                        </div>
+
+                        <div class="cw-graph-meta">
+                            <div class="cw-meta-pills">
+                                <span class="cw-meta-pill">
+                                    <small>Timeline</small>
+                                    <strong id="cw-stat-months">Month 1 &rarr; Month 6</strong>
+                                </span>
+                                <span class="cw-meta-pill cw-meta-pill-accent">
+                                    <small>Index Growth</small>
+                                    <strong id="cw-stat-level">L1 &rarr; L7</strong>
+                                </span>
+                            </div>
+                            <div class="cw-graph-nav">
+                                <button type="button" class="cw-nav-btn" id="cw-prev-brand" aria-label="Previous brand">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <button type="button" class="cw-nav-btn" id="cw-next-brand" aria-label="Next brand">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cw-chart-stage" id="cw-chart-stage">
+                        <div class="cw-chart-canvas" id="cw-chart-canvas">
+                            <!-- Responsive SVG graph (X: Month 1..N, Y: L1..Ln) rendered by main.js -->
+                        </div>
+                        <div class="cw-chart-tooltip" id="cw-chart-tooltip" role="status" aria-live="polite"></div>
+                    </div>
+
+                    <div class="cw-graph-footer">
+                        <div class="cw-tags" id="cw-brand-tags"></div>
+                        <span class="cw-axis-note">
+                            <i class="fas fa-chart-line"></i>
+                            X-Axis: Month 1 &ndash; Month N &nbsp;&middot;&nbsp; Y-Axis: Index Points L1 &ndash; Ln
+                        </span>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- Client Growth Scale Breakdown Modal -->
-        <div class="growth-modal-backdrop" id="growth-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="growth-modal-title">
-            <div class="growth-modal-dialog">
-                <button type="button" class="growth-modal-close" id="growth-modal-close" aria-label="Close growth breakdown">
-                    <i class="fas fa-times"></i>
-                </button>
-                <div id="growth-modal-content"></div>
-            </div>
-        </div>
-
-        <!-- Section 2: WORK SHOWCASE - THE STUFF WE’RE PROUD OF -->
+        <!-- Section 2: WORK SHOWCASE — Director's Spotlight Interactive Player -->
         <section id="work-showcase" class="work-showcase-section section-block reveal">
             <div class="container">
-                <div class="section-header">
-                    <span class="section-tag glow-text">The Stuff We’re Proud Of</span>
-                    <div class="header-title-wrapper">
-                        <h2 class="section-title">WORK SHOWCASE</h2>
-                        <span class="script-header-overlay">reels &amp; videos</span>
+                <div class="director-top-header">
+                    <div class="section-header" style="margin-bottom: 0;">
+                        <div class="header-title-wrapper">
+                            <h2 class="section-title">WORK SHOWCASE</h2>
+                            <span class="script-header-overlay">the stuff we’re proud of</span>
+                        </div>
+                        <p class="director-lead-sub">Take a look at how we help businesses stand out and grow.</p>
+                    </div>
+
+                    <!-- Platform Filter Tabs -->
+                    <div class="director-filter-tabs" id="director-filter-tabs" role="tablist" aria-label="Filter showcase by platform">
+                        <button type="button" class="director-tab active" data-platform="all" role="tab" aria-selected="true">
+                            <i class="fas fa-film"></i> All <span class="director-tab-count" id="director-count-all">27</span>
+                        </button>
+                        <button type="button" class="director-tab" data-platform="instagram" role="tab" aria-selected="false">
+                            <i class="fab fa-instagram"></i> Instagram Reels <span class="director-tab-count" id="director-count-ig">20</span>
+                        </button>
+                        <button type="button" class="director-tab" data-platform="youtube" role="tab" aria-selected="false">
+                            <i class="fab fa-youtube"></i> YouTube <span class="director-tab-count" id="director-count-yt">7</span>
+                        </button>
                     </div>
                 </div>
 
-                <div class="section-intro">
-                    <p class="section-lead-title">Take a look at how we help businesses stand out and grow.</p>
+                <!-- Hero Split-Screen Spotlight Stage -->
+                <div class="director-stage" id="director-stage" tabindex="0" aria-label="Director Spotlight Video Stage">
+                    <div class="director-stage-glow" aria-hidden="true"></div>
+
+                    <!-- Left: Dynamic Aspect-Aware Device Frame (9:16 Phone for Reels / 16:9 Cinema for YouTube) -->
+                    <div class="director-player-col">
+                        <div class="director-device device-mode-reel" id="director-device">
+                            <div class="director-device-notch" aria-hidden="true"></div>
+                            <div class="director-screen">
+                                <video id="director-video" class="director-video" autoplay loop muted playsinline></video>
+                                <div class="director-screen-overlay">
+                                    <div class="director-screen-top">
+                                        <span class="director-platform-badge" id="director-platform-badge">
+                                            <i class="fab fa-instagram"></i> Instagram Reel
+                                        </span>
+                                        <button type="button" class="director-play-toggle" id="director-play-toggle" aria-label="Pause preview">
+                                            <i class="fas fa-pause"></i>
+                                        </button>
+                                    </div>
+                                    <div class="director-screen-bottom">
+                                        <div class="director-screen-brand">
+                                            <img id="director-screen-logo" src="" alt="" />
+                                            <div>
+                                                <strong id="director-screen-title">VYRO | Viral Odisha</strong>
+                                                <span id="director-screen-sub">Media · Instagram Reel</span>
+                                            </div>
+                                        </div>
+                                        <a id="director-screen-open" href="#" target="_blank" class="director-screen-launch" aria-label="Open original video">
+                                            <i class="fas fa-up-right-from-square"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Brand Story, Tags & Navigation Controls -->
+                    <div class="director-story-col">
+                        <div class="director-story-topbar">
+                            <span class="director-live-pill">
+                                <span class="director-live-dot" aria-hidden="true"></span>
+                                NOW SCREENING
+                            </span>
+                            <div class="director-nav-cluster">
+                                <span class="director-counter" aria-live="polite">
+                                    <strong id="director-idx">01</strong> / <span id="director-total">27</span>
+                                </span>
+                                <button type="button" class="director-nav-btn" id="director-prev" aria-label="Previous brand showcase">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <button type="button" class="director-nav-btn" id="director-next" aria-label="Next brand showcase">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="director-brand-header">
+                            <div class="director-brand-logo-box">
+                                <img id="director-brand-logo" src="" alt="" />
+                            </div>
+                            <div>
+                                <span class="director-industry-tag" id="director-industry-tag">Media · Instagram Reel</span>
+                                <h3 class="director-brand-title" id="director-brand-title">VYRO | Viral Odisha</h3>
+                            </div>
+                        </div>
+
+                        <p class="director-caption" id="director-caption"></p>
+
+                        <div class="director-tags" id="director-tags"></div>
+
+                        <div class="director-cta-row">
+                            <a id="director-watch-btn" href="#" target="_blank" class="btn btn-primary director-watch-btn">
+                                <i class="fab fa-instagram"></i> <span>Watch Reel on Instagram</span>
+                            </a>
+                            <a href="../contact/" class="btn btn-secondary director-contact-btn">
+                                Create Similar Content <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="showcase-grid">
-                    <!-- Card: Vyro -->
-                    <a href="https://www.instagram.com/reel/DaXjPIruyLM/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-woman-posing-in-a-beautiful-red-dress-40283-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/vyro.webp" alt="Vyro Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>VYRO | Viral Odisha</h4>
-                            <p>Media · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card: Digiboost -->
-                    <a href="https://www.instagram.com/reel/DTR2Ia8kuIq/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-typing-on-a-laptop-40049-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/digiboost_logo.webp"
-                                alt="Digiboost Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Digiboost</h4>
-                            <p>Agency · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card: All Time Fitness (ATF) -->
-                    <a href="https://www.instagram.com/reel/DKZacShJtm7/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-athletic-man-training-at-the-gym-43026-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/ATF.webp"
-                                alt="All Time Fitness Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>All Time Fitness (ATF)</h4>
-                            <p>Fitness · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 1: Saheli -->
-                    <a href="https://www.instagram.com/reel/DYrY35KxVvu/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-woman-applying-makeup-to-her-face-41130-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/logo2_1_1.webp"
-                                alt="Saheli Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Saheli</h4>
-                            <p>Cosmetics · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 2: VLCC -->
-                    <a href="https://www.instagram.com/reel/DW1J_mkEokd/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-woman-applying-makeup-to-her-face-41130-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/DP.2.webp" alt="VLCC Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>VLCC</h4>
-                            <p>Beauty · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 3: Chandramalli Boutique -->
-                    <a href="https://www.instagram.com/reel/DVaveJxk3Zk/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-woman-posing-in-a-beautiful-red-dress-40283-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/chandramali_boutique.webp"
-                                alt="Chandramalli Boutique Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Chandramalli Boutique</h4>
-                            <p>Fashion · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 4: Chandramalli Saree -->
-                    <a href="https://www.instagram.com/reel/DZUv3w9T92_/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-woman-posing-in-a-beautiful-red-dress-40283-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/handloom_chandramali.webp"
-                                alt="Chandramalli Saree Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Chandramalli Saree</h4>
-                            <p>Fashion · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 5: Mohanty Dental Care -->
-                    <a href="https://www.instagram.com/reel/DX0lVD1lf9B/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-typing-on-a-laptop-40049-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/logo_4.webp"
-                                alt="Mohanty Dental Care Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Mohanty Dental Care</h4>
-                            <p>Healthcare · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 6: Higher Studies -->
-                    <a href="https://www.instagram.com/reel/DXy89yGAmOY/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-typing-on-a-laptop-40049-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img"
-                                src="../src/assets/brands/processed/cropped-WhatsApp-Image-2025-09-15-at-5.29.13-PM.webp"
-                                alt="Higher Studies Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Higher Studies</h4>
-                            <p>Education · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 7: Dr. Sangram -->
-                    <a href="https://www.instagram.com/reel/DVkrMr-ijiX/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-typing-on-a-laptop-40049-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/healing-sense-png.webp"
-                                alt="Dr. Sangram Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Dr. Sangram</h4>
-                            <p>Healthcare · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 8: Raya Apparel -->
-                    <a href="https://www.instagram.com/reel/DY88yMpgdeY/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-woman-posing-in-a-beautiful-red-dress-40283-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/Raya.webp"
-                                alt="Raya Apparel Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Raya Apparel</h4>
-                            <p>Apparel · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 9: Zenisk -->
-                    <a href="https://www.instagram.com/reel/DYZZA7NDwHM/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-typing-on-a-laptop-40049-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/Zenisk_Logo_1.webp"
-                                alt="Zenisk Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Zenisk</h4>
-                            <p>Insurance · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 10: RS Cove -->
-                    <a href="https://www.instagram.com/reel/DX87h_aknIQ/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-people-dancing-at-a-party-with-sparklers-40348-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/Rs-Cove.webp"
-                                alt="RS Cove Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>RS Cove</h4>
-                            <p>Venue · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 11: Greenuss -->
-                    <a href="https://www.instagram.com/reel/DaAecl-vlzk/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-chef-preparing-a-fresh-vegetable-salad-41710-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/LOGO_2.webp"
-                                alt="Greenuss Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Greenuss</h4>
-                            <p>Wellness · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 12: Spice n Chutney -->
-                    <a href="https://www.instagram.com/reel/DZrs6y9lG4m/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-chef-preparing-a-fresh-vegetable-salad-41710-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/Logo..._1.webp"
-                                alt="Spice n Chutney Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Spice n Chutney</h4>
-                            <p>F&amp;B · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 13: Siddhi Vinayak Marbles -->
-                    <a href="https://www.instagram.com/reel/DW8E3DQEnh7/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-typing-on-a-laptop-40049-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img"
-                                src="../src/assets/brands/processed/Siddhi_Vinayak_Marbles_png.webp"
-                                alt="Siddhi Vinayak Marbles Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Siddhi Vinayak Marbles</h4>
-                            <p>Luxury · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 14: Releaf Wellness -->
-                    <a href="https://www.instagram.com/reel/DZFVEXGDA4i/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-woman-applying-makeup-to-her-face-41130-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/releaf_logo_1_2.webp"
-                                alt="Releaf Wellness Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Releaf Wellness</h4>
-                            <p>Healthcare · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 15: Cassiopeia Real Estate -->
-                    <a href="https://www.instagram.com/reel/DZ_R_-Uzi8r/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-typing-on-a-laptop-40049-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img"
-                                src="../src/assets/brands/processed/WhatsApp_Image_2026-07-14_at_12.21.44_PM_2.webp"
-                                alt="Cassiopeia Real Estate Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Cassiopeia Real Estate</h4>
-                            <p>Real Estate · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 16: Graphica -->
-                    <a href="https://www.instagram.com/reel/DZr3bU2AIUc/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-typing-on-a-laptop-40049-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/logo2.webp"
-                                alt="Graphica Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Graphica</h4>
-                            <p>Advertising · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 17: Network Events & Promotions -->
-                    <a href="https://www.instagram.com/reel/DX15npXRaKr/" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-people-dancing-at-a-party-with-sparklers-40348-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/NETWORK_LOGO.webp"
-                                alt="Network Events & Promotions Logo">
-                            <div class="play-overlay">
-                                <i class="fas fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Network Events &amp; Promotions</h4>
-                            <p>Events · Instagram Reel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 18: VLCC (YouTube) -->
-                    <a href="https://www.youtube.com/@VLCCJagamara" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-woman-applying-makeup-to-her-face-41130-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/DP.2.webp" alt="VLCC Logo">
-                            <div class="play-overlay">
-                                <i class="fab fa-youtube" style="color: #ff0000; font-size: 2.5rem;"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>VLCC</h4>
-                            <p>Beauty · YouTube Channel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 19: Chandramalli Boutique (YouTube) -->
-                    <a href="https://www.youtube.com/@Chandramalli-q2d" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-woman-posing-in-a-beautiful-red-dress-40283-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/chandramali_boutique.webp"
-                                alt="Chandramalli Boutique Logo">
-                            <div class="play-overlay">
-                                <i class="fab fa-youtube" style="color: #ff0000; font-size: 2.5rem;"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Chandramalli Boutique</h4>
-                            <p>Fashion · YouTube Channel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 20: Mohanty Dental Care (YouTube) -->
-                    <a href="https://youtube.com/@drswaroopmohanty?si=-e3lO64xBTUUmQNX" target="_blank"
-                        class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-typing-on-a-laptop-40049-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/logo_4.webp"
-                                alt="Mohanty Dental Care Logo">
-                            <div class="play-overlay">
-                                <i class="fab fa-youtube" style="color: #ff0000; font-size: 2.5rem;"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Mohanty Dental Care</h4>
-                            <p>Healthcare · YouTube Channel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 21: Greenuss (YouTube) -->
-                    <a href="https://youtube.com/@greenussofficial?si=1-Zk1KsX9sH50WXb" target="_blank"
-                        class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-chef-preparing-a-fresh-vegetable-salad-41710-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/LOGO_2.webp"
-                                alt="Greenuss Logo">
-                            <div class="play-overlay">
-                                <i class="fab fa-youtube" style="color: #ff0000; font-size: 2.5rem;"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Greenuss</h4>
-                            <p>Wellness · YouTube Channel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 22: Releaf Wellness (YouTube) -->
-                    <a href="https://youtube.com/@releafbbsr?si=H3cN-YlL-gMazVqD" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-woman-applying-makeup-to-her-face-41130-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/releaf_logo_1_2.webp"
-                                alt="Releaf Wellness Logo">
-                            <div class="play-overlay">
-                                <i class="fab fa-youtube" style="color: #ff0000; font-size: 2.5rem;"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Releaf Wellness</h4>
-                            <p>Healthcare · YouTube Channel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 23: Network Events & Promotions (YouTube) -->
-                    <a href="https://www.youtube.com/@networkevents" target="_blank" class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-people-dancing-at-a-party-with-sparklers-40348-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/NETWORK_LOGO.webp"
-                                alt="Network Events & Promotions Logo">
-                            <div class="play-overlay">
-                                <i class="fab fa-youtube" style="color: #ff0000; font-size: 2.5rem;"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Network Events &amp; Promotions</h4>
-                            <p>Events · YouTube Channel</p>
-                        </div>
-                    </a>
-
-                    <!-- Card 24: Krystal Cube (YouTube) -->
-                    <a href="https://youtube.com/@krystalcube01?si=LeGsMvY0d_v8uyby" target="_blank"
-                        class="showcase-card">
-                        <div class="video-container">
-                            <video class="showcase-video"
-                                src="https://assets.mixkit.co/videos/preview/mixkit-chef-preparing-a-fresh-vegetable-salad-41710-large.mp4"
-                                loop muted playsinline></video>
-                            <img class="reel-cover-img" src="../src/assets/brands/processed/lgo.webp"
-                                alt="Krystal Cube Logo">
-                            <div class="play-overlay">
-                                <i class="fab fa-youtube" style="color: #ff0000; font-size: 2.5rem;"></i>
-                            </div>
-                        </div>
-                        <div class="showcase-info">
-                            <h4>Krystal Cube</h4>
-                            <p>FMCG · YouTube Channel</p>
-                        </div>
-                    </a>
+                <!-- Interactive Brand Selector Dock -->
+                <div class="director-dock-header">
+                    <span class="director-dock-label"><i class="fas fa-table-cells"></i> Select a Brand to Spotlight</span>
+                    <span class="director-dock-hint">Click any client below to switch the preview</span>
+                </div>
+                <div class="director-dock" id="director-dock" role="listbox" aria-label="Select brand to preview">
+                    <!-- Dynamically populated by main.js -->
                 </div>
             </div>
         </section>
