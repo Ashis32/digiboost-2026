@@ -2014,6 +2014,8 @@ p {
 /* Minimized Restore Pill — Always Buzzing */
 .quick-contact-restore {
     display: none;
+    cursor: pointer;
+    pointer-events: auto;
     border-color: rgba(154, 218, 0, 0.35);
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3), 0 0 18px rgba(154, 218, 0, 0.22);
     animation: quickContactBuzz 2.4s ease-in-out infinite;

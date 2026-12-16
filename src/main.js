@@ -1139,29 +1139,43 @@ document.addEventListener('DOMContentLoaded', () => {
         updateSvc3dScroll();
     }
 
-    // 8. Persistent Floating Quick Contact Form Widget (above Call Us & WhatsApp on all pages)
+    // 8. Session-Scoped Floating Quick Contact Form Widget (above Call Us & WhatsApp on all pages)
+    // Opens by default on every new session/device; once closed locally, stays minimized across
+    // all page navigations until the user manually clicks "Have a Question?" or starts a new session.
     const floatingContainer = document.querySelector('.floating-container');
     if (floatingContainer && !floatingContainer.querySelector('.quick-contact-widget')) {
-        const STORAGE_KEY = 'digiboost_quick_contact_minimized';
+        const SESSION_KEY = 'digiboost_quick_contact_closed_session';
+        const LEGACY_LOCAL_KEY = 'digiboost_quick_contact_minimized';
 
-        const getMinimizedState = () => {
+        // Clean up legacy permanent localStorage key so previous visitors get fresh session behavior
+        try {
+            window.localStorage.removeItem(LEGACY_LOCAL_KEY);
+        } catch {
+            // Ignore storage errors in restricted browsing modes
+        }
+
+        const isClosedInSession = () => {
             try {
-                return window.localStorage.getItem(STORAGE_KEY) === 'true';
+                return window.sessionStorage.getItem(SESSION_KEY) === 'true';
             } catch {
                 return false;
             }
         };
 
-        const setMinimizedState = (minimized) => {
+        const setClosedInSession = (closed) => {
             try {
-                window.localStorage.setItem(STORAGE_KEY, minimized ? 'true' : 'false');
+                if (closed) {
+                    window.sessionStorage.setItem(SESSION_KEY, 'true');
+                } else {
+                    window.sessionStorage.setItem(SESSION_KEY, 'false');
+                }
             } catch {
                 // Ignore storage errors in restricted browsing modes
             }
         };
 
         const widget = document.createElement('div');
-        widget.className = `quick-contact-widget${getMinimizedState() ? ' is-minimized' : ''}`;
+        widget.className = `quick-contact-widget${isClosedInSession() ? ' is-minimized' : ''}`;
         widget.innerHTML = `
             <div class="quick-contact-card" role="region" aria-label="Quick Contact Form">
                 <div class="quick-contact-header">
@@ -1221,28 +1235,32 @@ document.addEventListener('DOMContentLoaded', () => {
         const qcSuccess = widget.querySelector('#quick-contact-success');
         const qcAgainBtn = widget.querySelector('.quick-contact-again');
 
-        // Only minimize when minimize button is explicitly clicked
+        const syncWidgetVisibility = () => {
+            widget.classList.toggle('is-minimized', isClosedInSession());
+        };
+
+        // Only minimize when minimize/close button is explicitly clicked
         if (minimizeBtn) {
-            minimizeBtn.addEventListener('click', () => {
-                widget.classList.add('is-minimized');
-                setMinimizedState(true);
+            minimizeBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setClosedInSession(true);
+                syncWidgetVisibility();
             });
         }
 
-        // Allow user to reopen manually if desired
+        // Reopen manually when user taps/clicks "Have a Question?"
         if (restoreBtn) {
-            restoreBtn.addEventListener('click', () => {
-                widget.classList.remove('is-minimized');
-                setMinimizedState(false);
+            restoreBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setClosedInSession(false);
+                syncWidgetVisibility();
             });
         }
 
-        // Sync across tabs if minimized in another tab
-        window.addEventListener('storage', (e) => {
-            if (e.key === STORAGE_KEY) {
-                widget.classList.toggle('is-minimized', e.newValue === 'true');
-            }
-        });
+        // Keep state accurate on mobile/Safari Back-Forward cache (bfcache) restores
+        window.addEventListener('pageshow', syncWidgetVisibility);
 
         // Submit Quick Contact form via FormSubmit AJAX
         if (qcForm && qcSuccess) {
