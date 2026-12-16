@@ -1,7 +1,6 @@
-// Data model for The DigiBoost Crown Quest.
-// Matches the official DigiBoost Crown Quest concept document:
-// 6 Kingdoms representing agency services, 2 puzzles each (12 total),
-// earning 6 crown gems to forge the final DigiBoost Crown.
+// Data model for The DigiBoost Crown Quest (Streamlined 5-Realm Edition).
+// 5 Kingdoms representing agency services (6 fast interactive trials total),
+// merging TVC Ad Videos + AI Video Production into the finale realm: Video & AI Production.
 
 export const FAST_SOLVE_MS = 25000; // under 25 seconds = fast-completion bonus
 
@@ -99,54 +98,6 @@ export const KINGDOMS = [
                     },
                 ],
             },
-            {
-                key: 'social-feed-fixer',
-                name: 'Social Feed Fixer',
-                type: 'social-fixer',
-                prompt: 'Choose the strongest social post. Look for a strong hook, clear visual value, and a compelling call-to-action.',
-                options: [
-                    {
-                        id: 'post-weak-1',
-                        author: 'QuickPost Bot',
-                        hook: 'BUY OUR SERVICE NOW!!',
-                        body: 'Click here immediately to get 5% discount before midnight!',
-                        cta: 'No link provided',
-                        metrics: '12 Likes · 1 Comment',
-                        status: 'Spammy / Zero Value',
-                        correct: false,
-                    },
-                    {
-                        id: 'post-strong',
-                        author: 'DigiBoost Agency',
-                        hook: 'How this D2C brand scaled 340% without increasing ad spend 📈',
-                        body: 'We revamped their funnel into 3 high-converting micro-audiences. Here is the exact breakdown step-by-step.',
-                        cta: '👉 Tap the link in bio for the complete strategy blueprint',
-                        metrics: '2,840 Likes · 318 Comments · 892 Shares',
-                        status: 'Hook + Value + Clear CTA',
-                        correct: true,
-                    },
-                    {
-                        id: 'post-weak-2',
-                        author: 'CasualPoster',
-                        hook: 'Office coffee today ☕',
-                        body: 'Hope everyone has a nice week ahead.',
-                        cta: 'None',
-                        metrics: '18 Likes · 2 Comments',
-                        status: 'Personal / No Brand Impact',
-                        correct: false,
-                    },
-                    {
-                        id: 'post-weak-3',
-                        author: 'TagSpammer',
-                        hook: 'Check our business #marketing #business #growth #viral #follow #trending',
-                        body: 'Giant wall of hashtags with no caption and no image.',
-                        cta: 'None',
-                        metrics: '5 Likes · 0 Comments',
-                        status: 'Hashtag Stuffing / Shadowbanned',
-                        correct: false,
-                    },
-                ],
-            },
         ],
     },
     {
@@ -159,18 +110,6 @@ export const KINGDOMS = [
         playerTitle: 'Growth Hunter',
         message: "Ready to turn attention into customers? Let's build your funnel.",
         puzzles: [
-            {
-                key: 'repair-the-funnel',
-                name: 'Repair the Funnel',
-                type: 'funnel',
-                prompt: 'Assemble the marketing funnel stages in order from top to bottom (Stranger → Client).',
-                stages: [
-                    { id: 'visitor', label: '1. Visitor', sub: 'Cold traffic arriving at site', count: '10,000 Visitors', icon: 'fa-solid fa-eye' },
-                    { id: 'interested', label: '2. Interested', sub: 'Engaging with brand content', count: '2,800 Engaged', icon: 'fa-solid fa-thumbs-up' },
-                    { id: 'lead', label: '3. Lead', sub: 'Submitting contact & booking call', count: '640 Qualified', icon: 'fa-solid fa-envelope-open-text' },
-                    { id: 'customer', label: '4. Customer', sub: 'High-value paying client', count: '160 Conversions', icon: 'fa-solid fa-crown' },
-                ],
-            },
             {
                 key: 'catch-the-customer',
                 name: 'Catch the Customer',
@@ -189,102 +128,6 @@ export const KINGDOMS = [
         ],
     },
     {
-        id: 'tvc',
-        name: 'TVC Ad Videos',
-        title: 'The Kingdom of Stories',
-        icon: 'fa-solid fa-clapperboard',
-        gem: 'Story Gem',
-        gemColor: '#9d4edd',
-        playerTitle: 'Story Master',
-        message: "Have a story worth watching? Let's turn it into a commercial.",
-        puzzles: [
-            {
-                key: 'build-the-story',
-                name: 'Build the Story',
-                type: 'storyboard',
-                prompt: 'Arrange the four cinematic storyboard frames in the proven narrative order: Problem → Discovery → Solution → Result.',
-                frames: [
-                    {
-                        id: 'problem',
-                        step: 1,
-                        name: 'Problem',
-                        icon: 'fa-solid fa-triangle-exclamation',
-                        desc: 'Customer struggles with outdated, invisible marketing.',
-                        visual: '🌧️ Frustrated brand owner with falling sales chart',
-                    },
-                    {
-                        id: 'discovery',
-                        step: 2,
-                        name: 'Discovery',
-                        icon: 'fa-solid fa-lightbulb',
-                        desc: 'Customer discovers DigiBoost’s cinematic growth system.',
-                        visual: '✨ Golden lightbulb turns on, revealing high-impact blueprint',
-                    },
-                    {
-                        id: 'solution',
-                        step: 3,
-                        name: 'Solution',
-                        icon: 'fa-solid fa-wand-magic-sparkles',
-                        desc: 'Launches stunning 3D commercial & omnichannel ad push.',
-                        visual: '🎬 Cinema camera rolling dynamic 3D commercial',
-                    },
-                    {
-                        id: 'result',
-                        step: 4,
-                        name: 'Result',
-                        icon: 'fa-solid fa-trophy',
-                        desc: 'Brand doubles revenue, capturing industry dominance.',
-                        visual: '👑 Smiling founder wearing crown with 5x revenue trophy',
-                    },
-                ],
-            },
-            {
-                key: 'choose-the-shot',
-                name: 'Choose the Shot',
-                type: 'cinematic-shot',
-                prompt: 'The client wants to evoke raw empathy and heartfelt connection in the hero ad. Which camera shot communicates this best?',
-                options: [
-                    {
-                        id: 'a',
-                        title: 'Wide Establishing Shot',
-                        lens: '16mm Wide Angle',
-                        desc: 'Shows distant city buildings from far away.',
-                        previewIcon: 'fa-solid fa-city',
-                        correct: false,
-                        feedback: 'Too distant — establishing shots set the scene, but fail to build emotional intimacy.'
-                    },
-                    {
-                        id: 'b',
-                        title: 'Close-Up Emotional Portrait',
-                        lens: '85mm f/1.4 Prime',
-                        desc: 'Focuses deeply on the customer’s eyes and authentic expression.',
-                        previewIcon: 'fa-solid fa-face-smile',
-                        correct: true,
-                        feedback: 'Perfect! Close-ups trigger mirror neurons and create immediate viewer empathy.'
-                    },
-                    {
-                        id: 'c',
-                        title: 'Overhead Drone Shot',
-                        lens: '24mm Aerial',
-                        desc: 'High-altitude bird’s-eye view of empty parking lot.',
-                        previewIcon: 'fa-solid fa-plane',
-                        correct: false,
-                        feedback: 'Too impersonal — aerial shots give scale, not emotional depth.'
-                    },
-                    {
-                        id: 'd',
-                        title: 'Static Product Packshot',
-                        lens: '50mm Macro',
-                        desc: 'Cardboard box sitting on a dark shelf without humans.',
-                        previewIcon: 'fa-solid fa-box',
-                        correct: false,
-                        feedback: 'Too sterile — people connect with humans, not inanimate boxes.'
-                    },
-                ],
-            },
-        ],
-    },
-    {
         id: 'influencer',
         name: 'Influencer Marketing',
         title: 'The Kingdom of Influence',
@@ -294,54 +137,6 @@ export const KINGDOMS = [
         playerTitle: 'Trend Maker',
         message: "Your audience is already listening. Let's find the right voice.",
         puzzles: [
-            {
-                key: 'choose-your-influencer',
-                name: 'Choose Your Influencer',
-                type: 'single-card',
-                prompt: 'A boutique streetwear brand needs a creator partner. High relevance and engaged niche beat vanity follower counts.',
-                options: [
-                    {
-                        id: 'c1',
-                        name: 'Mega Celeb "Famous Dave"',
-                        followers: '5.2 Million Followers',
-                        engagement: '0.4% Engagement',
-                        niche: 'Generic Comedy / Memes',
-                        badge: 'Vanity Numbers',
-                        desc: 'Massive audience but zero interest in streetwear fashion.',
-                        correct: false,
-                    },
-                    {
-                        id: 'c2',
-                        name: 'Streetwear Curator "Maya Kicks"',
-                        followers: '42,000 Followers',
-                        engagement: '14.8% Engagement',
-                        niche: 'Sneakers, Streetwear & Drops',
-                        badge: 'High-Converting Niche',
-                        desc: 'Hyper-engaged community where 92% buy recommended sneakers.',
-                        correct: true,
-                    },
-                    {
-                        id: 'c3',
-                        name: 'Random Viral Page',
-                        followers: '820,000 Followers',
-                        engagement: '1.1% Engagement',
-                        niche: 'Funny Pets & Fails',
-                        badge: 'Unrelated Audience',
-                        desc: 'Audience looks for pet videos, not limited-edition footwear.',
-                        correct: false,
-                    },
-                    {
-                        id: 'c4',
-                        name: 'Inactive Influencer',
-                        followers: '150,000 Followers',
-                        engagement: '0.1% Engagement',
-                        niche: 'Former Travel Vlogger',
-                        badge: 'Dead Account',
-                        desc: 'Hasn’t posted in 18 months, algorithmic reach is gone.',
-                        correct: false,
-                    },
-                ],
-            },
             {
                 key: 'match-the-audience',
                 name: 'Match the Audience',
@@ -370,42 +165,6 @@ export const KINGDOMS = [
         playerTitle: 'Search Wizard',
         message: "Being great isn't enough if nobody finds you. Let's put your brand where people search.",
         puzzles: [
-            {
-                key: 'find-the-keyword',
-                name: 'Find the Keyword',
-                type: 'single-card',
-                prompt: 'Which search phrase shows the strongest intent to immediately buy from a local bakery?',
-                options: [
-                    {
-                        id: 'k1',
-                        query: '"history of bread making in ancient Egypt"',
-                        intent: 'Informational (0% Intent)',
-                        desc: 'School student researching history project.',
-                        correct: false,
-                    },
-                    {
-                        id: 'k2',
-                        query: '"best artisan bakery near me open now"',
-                        intent: 'High Commercial / Local Purchase Intent',
-                        desc: 'Hungry local customer holding a wallet, searching for immediate purchase.',
-                        correct: true,
-                    },
-                    {
-                        id: 'k3',
-                        query: '"how to bake sourdough bread at home"',
-                        intent: 'DIY / Informational',
-                        desc: 'User wants to make bread themselves, not purchase.',
-                        correct: false,
-                    },
-                    {
-                        id: 'k4',
-                        query: '"bread rolls images free download"',
-                        intent: 'Asset Search',
-                        desc: 'Graphic designer looking for stock pictures.',
-                        correct: false,
-                    },
-                ],
-            },
             {
                 key: 'climb-the-rankings',
                 name: 'Climb the Rankings',
@@ -459,25 +218,65 @@ export const KINGDOMS = [
         ],
     },
     {
-        id: 'ai',
-        name: 'AI Video Production',
-        title: 'The Kingdom of AI',
-        icon: 'fa-solid fa-robot',
-        gem: 'AI Gem',
+        id: 'video-ai',
+        name: 'Video & AI Production',
+        title: 'The Kingdom of Cinema & AI',
+        icon: 'fa-solid fa-clapperboard',
+        gem: 'Cinema AI Gem',
         gemColor: '#f5c542',
-        playerTitle: 'AI Visionary',
-        message: 'Imagine producing your next campaign like this.',
+        playerTitle: 'AI Story Master',
+        message: "Have a story worth watching? Let's turn it into a next-gen commercial powered by cinema and AI.",
         puzzles: [
             {
+                key: 'build-the-story',
+                name: 'Build the Story',
+                type: 'storyboard',
+                prompt: 'Arrange the four cinematic storyboard frames in the proven commercial order: Problem → Discovery → Solution → Result.',
+                frames: [
+                    {
+                        id: 'problem',
+                        step: 1,
+                        name: 'Problem',
+                        icon: 'fa-solid fa-triangle-exclamation',
+                        desc: 'Customer struggles with outdated, invisible marketing.',
+                        visual: '🌧️ Frustrated brand owner with falling sales chart',
+                    },
+                    {
+                        id: 'discovery',
+                        step: 2,
+                        name: 'Discovery',
+                        icon: 'fa-solid fa-lightbulb',
+                        desc: 'Customer discovers DigiBoost’s cinematic growth system.',
+                        visual: '✨ Golden lightbulb turns on, revealing high-impact blueprint',
+                    },
+                    {
+                        id: 'solution',
+                        step: 3,
+                        name: 'Solution',
+                        icon: 'fa-solid fa-wand-magic-sparkles',
+                        desc: 'Launches stunning 3D commercial & AI-powered video ad push.',
+                        visual: '🎬 Cinema camera rolling dynamic 3D commercial',
+                    },
+                    {
+                        id: 'result',
+                        step: 4,
+                        name: 'Result',
+                        icon: 'fa-solid fa-trophy',
+                        desc: 'Brand doubles revenue, capturing industry dominance.',
+                        visual: '👑 Smiling founder wearing crown with 5x revenue trophy',
+                    },
+                ],
+            },
+            {
                 key: 'prompt-the-story',
-                name: 'Prompt the Story',
+                name: 'Prompt the AI Video',
                 type: 'ai-prompt-studio',
-                prompt: 'Engineer your AI video prompt by selecting one element from each category.',
+                prompt: 'Engineer your AI commercial prompt by selecting one element from each category.',
                 categories: [
                     {
                         key: 'subject',
                         label: '1. Subject',
-                        options: ['A Royal Brand Explorer', 'A Rising Founder', 'A Cyber Cyber-Lion Mascot']
+                        options: ['A Royal Brand Explorer', 'A Rising Founder', 'A Cyber-Lion Mascot']
                     },
                     {
                         key: 'style',
@@ -496,36 +295,13 @@ export const KINGDOMS = [
                     },
                 ],
                 previewTemplate: (sel) =>
-                    `Prompt: "${sel.subject}, captured in stunning ${sel.style.toLowerCase()}, voiced by an ${sel.voice.toLowerCase()}, illuminated by ${sel.scene.toLowerCase()}."`,
-            },
-            {
-                key: 'direct-your-ai-avatar',
-                name: 'Direct Your AI Avatar',
-                type: 'ai-avatar-director',
-                prompt: 'Direct the AI avatar’s final commercial take. Select expression, delivery, and set.',
-                categories: [
-                    {
-                        key: 'expression',
-                        label: 'Avatar Expression',
-                        options: ['Commanding Royal Smile', 'Focused Determination', 'Warm & Welcoming']
-                    },
-                    {
-                        key: 'voice',
-                        label: 'Voice Tone',
-                        options: ['Bold & Authoritative', 'Smooth & Magnetic', 'Energetic & Inspiring']
-                    },
-                    {
-                        key: 'background',
-                        label: 'Virtual Set',
-                        options: ['DigiBoost Cyber Throne', 'Holographic Studio', 'Infinite Horizon Balcony']
-                    },
-                ],
-                dialogueTemplate: (sel) =>
-                    `"Welcome to DigiBoost. Together, we don't just market brands — we make them impossible to ignore."`,
+                    `Prompt: "${sel.subject || '[choose subject]'}, captured in stunning ${(sel.style || '[choose style]').toLowerCase()}, voiced by an ${(sel.voice || '[choose tone]').toLowerCase()}, illuminated by ${(sel.scene || '[choose environment]').toLowerCase()}."`,
             },
         ],
     },
 ];
+
+export const TOTAL_TRIALS = KINGDOMS.reduce((sum, k) => sum + k.puzzles.length, 0);
 
 export const RESULT_TITLES = KINGDOMS.reduce((acc, k) => {
     acc[k.id] = k.playerTitle;

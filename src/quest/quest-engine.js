@@ -20,12 +20,11 @@ function shuffle(arr) {
 const BEST_SCORE_KEY = 'digiboost-crown-quest-best-score';
 
 const NODE_POSITIONS = [
-    { x: 18, y: 10 },
-    { x: 82, y: 10 },
-    { x: 82, y: 42 },
-    { x: 18, y: 42 },
-    { x: 18, y: 74 },
-    { x: 82, y: 74 },
+    { x: 20, y: 12 },
+    { x: 80, y: 12 },
+    { x: 80, y: 45 },
+    { x: 20, y: 45 },
+    { x: 50, y: 78 },
 ];
 
 export class QuestGame {
@@ -139,10 +138,9 @@ export class QuestGame {
         if (!k) return "My crown awaits in the royal vault! Let's conquer this challenge.";
         if (k.id === 'smm') return "We need an unforgettable identity to command the digital realm. Let's match the brand elements!";
         if (k.id === 'leadgen') return "A true kingdom thrives on loyal buyers, not random noise. Let's build a qualified pipeline!";
-        if (k.id === 'tvc') return "Every great empire has a compelling story. Let's direct a cinematic masterpiece!";
         if (k.id === 'influencer') return "Real influence comes from genuine trust and passionate communities. Let's find our true allies!";
         if (k.id === 'seo') return "Even the greatest palace is useless if nobody can find it. Let's conquer the search rankings!";
-        if (k.id === 'ai') return "The future belongs to visionary rulers using AI innovation. Let's synthesize our digital vision!";
+        if (k.id === 'video-ai') return "Every great empire needs a cinematic story powered by AI innovation. Let's produce a masterpiece!";
         return "Lead the way, ruler! Each puzzle brings us closer to the DigiBoost Crown.";
     }
 
@@ -200,14 +198,14 @@ export class QuestGame {
 
     advanceAfterPuzzle() {
         const kingdom = this.currentKingdom;
-        if (this.state.puzzleIndex === 0) {
-            this.state.puzzleIndex = 1;
+        if (this.state.puzzleIndex < kingdom.puzzles.length - 1) {
+            this.state.puzzleIndex += 1;
             this.state.puzzleStartTime = Date.now();
             this.renderPuzzle();
             return;
         }
 
-        // Both puzzles solved
+        // All trials in this kingdom solved
         if (kingdom.mistakes === 0) {
             this.addScore(SCORING.NO_MISTAKES);
             this.showToast('🌟 Flawless Kingdom Bonus! +25 pts', 'bonus');
@@ -243,7 +241,7 @@ export class QuestGame {
                 </a>
                 <div class="quest-topbar-center">
                     ${avatarBadge}
-                    <div class="quest-gem-track" title="Crown Gems Progress">${gems}</div>
+                    <div class="quest-gem-track" title="Five Royal Gems Progress (${this.state.kingdoms.filter(k => k.completed).length}/${this.state.kingdoms.length})">${gems}</div>
                 </div>
                 <div class="quest-topbar-right">
                     <button class="quest-sound-btn" id="quest-sound-toggle" aria-label="Toggle Sound" title="Sound Effects">
@@ -299,8 +297,8 @@ export class QuestGame {
                 <h1 class="quest-title">The DigiBoost <span class="quest-gold">Crown Quest</span></h1>
                 <p class="quest-tagline">"Every great brand needs a ruler."</p>
                 <p class="quest-desc">
-                    Master six digital marketing realms. Solve twelve strategic challenges.
-                    Collect the royal gems and forge the legendary DigiBoost Crown.
+                    Master five digital marketing realms. Complete quick strategic challenges,
+                    collect all five royal gems, and forge the legendary DigiBoost Crown.
                 </p>
                 ${best > 0 ? `<div class="quest-best-badge"><i class="fa-solid fa-trophy"></i> Best Score: <strong>${best} pts</strong></div>` : ''}
                 <button class="quest-btn quest-btn-primary quest-btn-glow" id="quest-begin">
@@ -332,7 +330,7 @@ export class QuestGame {
                 <span class="quest-eyebrow">Royal Initiation</span>
                 <h2 class="quest-h2">Choose Your Ruler</h2>
                 <p class="quest-desc">
-                    Your crown was lost across six realms. Choose your monarch to embark on the quest and forge the DigiBoost Crown!
+                    Your crown was lost across five realms. Choose your monarch to recover all five royal gems and forge the DigiBoost Crown!
                 </p>
                 <div class="quest-avatar-grid">
                     <button class="quest-avatar-card ${this.state.avatar === 'king' ? 'selected' : ''}" data-avatar="king">
@@ -400,17 +398,20 @@ export class QuestGame {
             `;
         }).join('');
 
-        const points = NODE_POSITIONS.map(p => `${p.x},${p.y}`).join(' ');
+        const points = NODE_POSITIONS.slice(0, this.state.kingdoms.length).map(p => `${p.x},${p.y}`).join(' ');
+        const highestUnlockedIdx = this.state.kingdoms.reduce((acc, k, idx) => (!k.locked ? idx : acc), 0);
+        const activePoints = NODE_POSITIONS.slice(0, highestUnlockedIdx + 1).map(p => `${p.x},${p.y}`).join(' ');
         const allDone = this.state.kingdoms.every(k => k.completed);
 
         const completedCount = this.state.kingdoms.filter(k => k.completed).length;
+        const totalGems = this.state.kingdoms.length;
 
         this.root.innerHTML = `
             <section class="quest-screen quest-map">
                 ${this.topBar()}
                 <div class="quest-map-header">
-                    <span class="quest-eyebrow">The Grand Realm</span>
-                    <h2 class="quest-h2">The Six Kingdoms of Digital Growth</h2>
+                    <span class="quest-eyebrow">The Grand Realm &bull; ${completedCount} / ${totalGems} Royal Gems</span>
+                    <h2 class="quest-h2">The Five Kingdoms of Digital Growth</h2>
                     <div class="quest-map-quest-status">
                         <div class="quest-status-avatar">
                             <img src="${this.getAvatarSearchingImg()}" alt="${this.state.avatar}" />
@@ -418,20 +419,22 @@ export class QuestGame {
                         </div>
                         <div class="quest-status-speech">
                             <strong>${this.state.avatar === 'queen' ? 'The Queen' : 'The King'}:</strong>
-                            <span>"Searching for my lost crown... We've recovered ${completedCount} of 6 crown gems! Onward!"</span>
+                            <span>"${allDone
+                                ? `All ${totalGems} royal gems recovered! Tap below to assemble the DigiBoost Crown!`
+                                : `Searching for my lost crown... We've recovered ${completedCount} of ${totalGems} royal gems! Onward!`}"</span>
                         </div>
                     </div>
                 </div>
                 <div class="quest-path-map" id="quest-path-map">
                     <svg class="quest-path-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
                         <polyline points="${points}" class="quest-path-line-bg"></polyline>
-                        <polyline points="${points}" class="quest-path-line-active"></polyline>
+                        <polyline points="${activePoints}" class="quest-path-line-active"></polyline>
                     </svg>
                     ${nodesHtml}
                     <div class="quest-map-character" id="quest-map-character">
                         <div class="quest-map-character-inner">
                             <img src="${this.getAvatarSearchingImg()}" alt="${this.state.avatar}" class="quest-map-avatar-img" />
-                            <span class="quest-map-character-sparkle"><i class="fa-solid fa-sparkles"></i></span>
+                            <span class="quest-map-character-sparkle"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
                         </div>
                     </div>
                 </div>
@@ -513,10 +516,10 @@ export class QuestGame {
                     <div class="quest-kingdom-emblem-ring"></div>
                     <i class="${k.icon}"></i>
                 </div>
-                <span class="quest-eyebrow">${k.title}</span>
+                <span class="quest-eyebrow">Realm ${this.state.kingdomIndex + 1} of ${this.state.kingdoms.length} &bull; ${k.title}</span>
                 <h2 class="quest-h2">${k.name}</h2>
                 <p class="quest-desc">
-                    Solve both trials to prove your mastery of <strong>${k.name}</strong> and forge the <strong>${k.gem}</strong>.
+                    ${k.puzzles.length > 1 ? `Solve both trials` : `Complete the royal trial`} to prove your mastery of <strong>${k.name}</strong> and forge the <strong>${k.gem}</strong>.
                 </p>
                 <div class="quest-intro-gem-preview" style="--gem-color:${k.gemColor}">
                     <i class="fa-solid fa-gem"></i> Reward: ${k.gem}
@@ -555,7 +558,7 @@ export class QuestGame {
                 <div class="quest-puzzle-panel" style="--gem-color:${k.gemColor}">
                     <div class="quest-puzzle-header">
                         <div class="quest-puzzle-breadcrumbs">
-                            <span>${k.name}</span> &bull; <span>Trial ${this.state.puzzleIndex + 1} of 2</span>
+                            <span>Realm ${this.state.kingdomIndex + 1} of ${this.state.kingdoms.length}</span> &bull; <span>${k.name}</span> &bull; <span>${k.puzzles.length > 1 ? `Trial ${this.state.puzzleIndex + 1} of ${k.puzzles.length}` : 'Royal Trial'}</span>
                         </div>
                         <div class="quest-companion-banner" id="quest-companion-banner">
                             <div class="quest-companion-avatar-wrap mood-${this.companionMood}">
@@ -1354,7 +1357,7 @@ export class QuestGame {
                     <strong>Style:</strong> ${selections.style}<br>
                     <strong>Narration:</strong> Synthesized by DigiBoost AI Studio
                 `;
-                this.showToast('🎬 AI Masterpiece Generated!', 'success');
+                this.showToast('🎬 AI Commercial Generated! The final Cinema AI Gem is yours.', 'success');
                 this.registerSuccess(1200);
             }, 1200);
         });
@@ -1447,10 +1450,12 @@ export class QuestGame {
     // ==========================================
     renderKingdomComplete() {
         const k = this.currentKingdom;
-        const isLastKingdom = this.state.kingdomIndex === this.state.kingdoms.length - 1;
         sound.playGemUnlock();
 
-        const remainingGems = this.state.kingdoms.length - this.state.kingdomIndex - 1;
+        const completedCount = this.state.kingdoms.filter(x => x.completed).length;
+        const totalGems = this.state.kingdoms.length;
+        const remainingGems = totalGems - completedCount;
+        const allGemsRecovered = remainingGems === 0;
 
         this.root.innerHTML = `
             <section class="quest-screen quest-kingdom-complete">
@@ -1464,9 +1469,10 @@ export class QuestGame {
                     </div>
                     <div class="quest-complete-speech">
                         <strong>${this.state.avatar === 'queen' ? 'The Queen' : 'The King'}:</strong>
-                        <span>"${k.gem} recovered! ${isLastKingdom ? 'All six crown gems are in our grasp — let us forge the DigiBoost Crown!' : 'Only ' + remainingGems + ' more gems remain to complete the crown.'}"</span>
+                        <span>"${k.gem} recovered (${completedCount} of ${totalGems})! ${allGemsRecovered ? 'All five royal gems are in our grasp — let us forge the DigiBoost Crown!' : `Only ${remainingGems} more royal ${remainingGems === 1 ? 'gem remains' : 'gems remain'} to complete the crown.`}"</span>
                     </div>
                 </div>
+                <span class="quest-eyebrow">Royal Gem ${completedCount} of ${totalGems}</span>
                 <h2 class="quest-h2 quest-gold">${k.gem} Unlocked!</h2>
                 <p class="quest-desc">
                     You have mastered <strong>${k.name}</strong> (${k.title}).
@@ -1476,7 +1482,7 @@ export class QuestGame {
                     <p class="marketing-quote">"${k.message}"</p>
                 </div>
                 <button class="quest-btn quest-btn-primary quest-btn-glow" id="quest-continue-quest">
-                    ${isLastKingdom ? 'Proceed to Crown Ceremony' : 'Continue Quest'} 
+                    ${allGemsRecovered ? 'Proceed to Crown Ceremony' : 'Continue Quest'} 
                     <i class="fa-solid fa-arrow-right"></i>
                 </button>
             </section>
@@ -1485,10 +1491,11 @@ export class QuestGame {
 
         qs('#quest-continue-quest', this.root).addEventListener('click', () => {
             sound.playClick();
-            if (isLastKingdom) {
+            if (allGemsRecovered) {
                 this.state.screen = 'ceremony';
             } else {
-                this.state.kingdomIndex += 1;
+                const nextIncomplete = this.state.kingdoms.findIndex(x => !x.completed);
+                this.state.kingdomIndex = nextIncomplete !== -1 ? nextIncomplete : Math.min(this.state.kingdomIndex + 1, totalGems - 1);
                 this.state.puzzleIndex = 0;
                 this.state.screen = 'map';
                 this._pendingWalkTo = this.state.kingdomIndex;
@@ -1513,7 +1520,7 @@ export class QuestGame {
 
         this.root.innerHTML = `
             <section class="quest-screen quest-ceremony">
-                <span class="quest-eyebrow">Coronation Ceremony</span>
+                <span class="quest-eyebrow">Coronation Ceremony &bull; All Five Royal Gems Restored</span>
                 <div class="quest-ceremony-gems">${gemsHtml}</div>
                 
                 <div class="quest-coronation-showcase">
@@ -1530,7 +1537,7 @@ export class QuestGame {
                     </div>
                 </div>
 
-                <h1 class="quest-title quest-gold">YOU HAVE MASTERED<br>THE SIX REALMS OF DIGITAL GROWTH</h1>
+                <h1 class="quest-title quest-gold">YOU HAVE MASTERED<br>THE FIVE REALMS OF DIGITAL GROWTH</h1>
                 <p class="quest-desc">Your legendary DigiBoost Crown is complete.</p>
                 <button class="quest-btn quest-btn-gold quest-btn-glow" id="quest-see-result">
                     Claim Your Royal Title & Score <i class="fa-solid fa-arrow-right"></i>
@@ -1555,7 +1562,7 @@ export class QuestGame {
             this.state.kingdoms[0]
         );
 
-        const shareText = `I just mastered all six realms of digital marketing, earned the royal title "${bestKingdom.playerTitle}", and forged the DigiBoost Crown with ${this.state.score} points! 👑 Can you rule your digital kingdom?`;
+        const shareText = `I just collected all five royal gems across the five realms of digital marketing, earned the royal title "${bestKingdom.playerTitle}", and forged the DigiBoost Crown with ${this.state.score} points! 👑 Can you rule your digital kingdom?`;
         const shareUrl = window.location.href;
 
         this.root.innerHTML = `
@@ -1574,7 +1581,7 @@ export class QuestGame {
                         <span>points</span>
                     </div>
                     <p class="quest-result-proclamation">
-                        You conquered all twelve strategic trials, restored the DigiBoost Crown, and proved your leadership across every digital growth discipline.
+                        You recovered all five royal gems across every digital growth realm, restored the DigiBoost Crown, and proved your leadership.
                     </p>
                     <div class="quest-result-gem-row">
                         ${this.state.kingdoms.map(k => `<i class="fa-solid fa-gem" style="color:${k.gemColor};" title="${k.gem}"></i>`).join('')}

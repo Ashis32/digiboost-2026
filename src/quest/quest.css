@@ -2543,3 +2543,429 @@
     50% { transform: rotate(180deg) scale(1.3); }
     100% { transform: rotate(360deg) scale(1); }
 }
+
+
+/* ============================================================
+   COMPREHENSIVE MULTI-DEVICE RESPONSIVE PASS (CROWN QUEST)
+   Covers: Tablet, Mobile, Small Phone, Ultra-Small & Landscape
+   ============================================================ */
+
+/* Use dynamic viewport height where supported so mobile URL bars don't clip */
+@supports (min-height: 100dvh) {
+    .quest-landing,
+    .quest-avatar,
+    .quest-ceremony {
+        min-height: 100dvh;
+    }
+}
+
+.quest-toast {
+    max-width: calc(100vw - 2rem);
+    text-align: center;
+}
+
+.terminal-code {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* Tablet & Medium Screens (<= 900px) */
+@media (max-width: 900px) {
+    .quest-screen {
+        padding: 4.75rem 1.15rem 2.5rem;
+    }
+
+    .quest-path-map {
+        min-height: 410px;
+    }
+
+    .quest-map-node {
+        width: 146px;
+        padding: 0.55rem 0.55rem;
+    }
+
+    .quest-map-node-name {
+        font-size: 0.76rem;
+    }
+
+    .quest-map-node-gem {
+        font-size: 0.68rem;
+    }
+}
+
+/* Mobile & Compact Tablet (<= 768px) */
+@media (max-width: 768px) {
+    .quest-topbar {
+        height: 56px;
+        padding: 0 0.85rem;
+        gap: 8px;
+    }
+
+    .quest-topbar-center {
+        gap: 8px;
+    }
+
+    .quest-topbar-right {
+        gap: 8px;
+    }
+
+    .quest-topbar-avatar {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+    }
+
+    .quest-gem-track {
+        gap: 4px;
+    }
+
+    .quest-gem-slot {
+        width: 23px;
+        height: 23px;
+        font-size: 0.68rem;
+    }
+
+    .quest-score {
+        padding: 0.28rem 0.65rem;
+        font-size: 0.8rem;
+    }
+
+    .quest-sound-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 0.82rem;
+    }
+
+    .quest-home-link {
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    .quest-home-link--floating {
+        top: 1rem;
+        left: 1rem;
+    }
+
+    .quest-landing,
+    .quest-avatar {
+        padding-top: 4.5rem;
+        padding-bottom: 2.5rem;
+    }
+
+    .quest-badge-crown {
+        font-size: 2.4rem;
+    }
+
+    .quest-realm-preview {
+        margin-top: 1.5rem;
+        gap: 0.5rem;
+    }
+
+    .quest-realm-chip {
+        padding: 0.38rem 0.78rem;
+        font-size: 0.74rem;
+    }
+
+    .quest-avatar-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.9rem;
+        width: 100%;
+        max-width: 520px;
+        margin-bottom: 1.5rem;
+    }
+
+    .quest-avatar-card {
+        width: 100%;
+        padding: 0.9rem 0.8rem 1.15rem;
+    }
+
+    .quest-avatar-name {
+        font-size: 1.12rem;
+    }
+
+    .quest-avatar-sub {
+        font-size: 0.75rem;
+    }
+
+    .quest-map-quest-status {
+        padding: 0.65rem 0.95rem;
+        gap: 10px;
+    }
+
+    .quest-status-speech {
+        font-size: 0.82rem;
+    }
+
+    /* Puzzle Panel & Companion */
+    .quest-puzzle-panel {
+        padding: 1.4rem 1.1rem;
+        border-radius: 18px;
+    }
+
+    .quest-companion-banner {
+        padding: 0.65rem 0.85rem;
+        gap: 10px;
+        text-align: left;
+    }
+
+    .quest-companion-avatar-wrap {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+    }
+
+    .quest-companion-dialogue {
+        font-size: 0.8rem;
+    }
+
+    .cat-label,
+    .dir-label {
+        width: auto;
+    }
+
+    .quest-complete-speech,
+    .quest-coronation-speech-bubble {
+        border-radius: 18px;
+        padding: 0.75rem 1.1rem;
+        font-size: 0.86rem;
+    }
+
+    .quest-result-card {
+        padding: 1.75rem 1.35rem;
+    }
+
+    .quest-final-cta {
+        padding: 1.5rem 1.15rem;
+    }
+}
+
+/* Mobile Vertical Quest Trail for Kingdom Map (<= 680px) */
+@media (max-width: 680px) {
+    .quest-path-map {
+        aspect-ratio: auto;
+        min-height: 0;
+        max-height: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        padding: 1rem 0.85rem;
+        margin: 1.15rem 0 1.5rem;
+        overflow: visible;
+    }
+
+    .quest-path-svg,
+    .quest-map-character {
+        display: none;
+    }
+
+    .quest-map-node {
+        position: relative !important;
+        left: auto !important;
+        top: auto !important;
+        transform: none !important;
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0.85rem 0.95rem;
+        text-align: left;
+    }
+
+    .quest-map-node.unlocked:hover {
+        transform: translateY(-2px) !important;
+    }
+
+    .quest-map-node-icon {
+        flex-shrink: 0;
+        width: 42px;
+        height: 42px;
+    }
+
+    .quest-map-node-info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .quest-map-node-name {
+        font-size: 0.92rem;
+    }
+
+    .quest-map-node-gem {
+        font-size: 0.75rem;
+    }
+
+    .quest-map-node-status {
+        flex-shrink: 0;
+        font-size: 0.76rem;
+    }
+}
+
+/* Compact Phones (<= 480px) */
+@media (max-width: 480px) {
+    .quest-screen {
+        padding: 4.25rem 0.85rem 2rem;
+    }
+
+    .quest-topbar {
+        padding: 0 0.65rem;
+    }
+
+    .quest-topbar .quest-home-link {
+        font-size: 0.74rem;
+    }
+
+    .quest-topbar-avatar {
+        display: none;
+    }
+
+    .quest-gem-slot {
+        width: 21px;
+        height: 21px;
+        font-size: 0.62rem;
+    }
+
+    .quest-score {
+        padding: 0.24rem 0.55rem;
+        font-size: 0.74rem;
+        gap: 4px;
+    }
+
+    .quest-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 0.85rem 1.25rem;
+        font-size: 0.92rem;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .quest-intro-actions,
+    .quest-result-actions {
+        width: 100%;
+        flex-direction: column;
+        gap: 0.7rem;
+    }
+
+    /* Puzzles on small phones */
+    .quest-puzzle-panel {
+        padding: 1.15rem 0.85rem;
+    }
+
+    .quest-brand-board {
+        gap: 8px;
+        margin-bottom: 1.25rem;
+    }
+
+    .quest-brand-slot {
+        min-height: 98px;
+        padding: 0.75rem 0.55rem;
+    }
+
+    .quest-brand-chip {
+        padding: 0.5rem 0.85rem;
+        font-size: 0.78rem;
+    }
+
+    .quest-prospect-card {
+        flex-wrap: wrap;
+        padding: 0.85rem;
+        gap: 8px;
+    }
+
+    .quest-prospect-icon {
+        font-size: 1.3rem;
+    }
+
+    .quest-btn-catch {
+        width: 100%;
+        text-align: center;
+        padding: 0.5rem 0.8rem;
+    }
+
+    .quest-match-card {
+        padding: 0.75rem 0.85rem;
+        font-size: 0.82rem;
+    }
+
+    .serp-tower-header {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .quest-seo-opt-btn {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 0.75rem 0.85rem;
+    }
+
+    .quest-storyboard-strip,
+    .quest-storyboard-cards {
+        gap: 8px;
+    }
+
+    .quest-storyboard-slot {
+        min-height: 106px;
+        padding: 0.75rem 0.6rem;
+    }
+
+    .quest-frame-card {
+        padding: 0.72rem;
+    }
+
+    .quest-ai-terminal {
+        padding: 0.8rem;
+        font-size: 0.76rem;
+    }
+
+    .quest-ai-chip {
+        padding: 0.42rem 0.82rem;
+        font-size: 0.76rem;
+    }
+
+    /* Ceremony & Result */
+    .quest-coronation-img-frame {
+        width: min(220px, 70vw);
+        height: min(220px, 70vw);
+    }
+
+    .quest-ceremony-gems {
+        gap: 8px;
+    }
+
+    .quest-ceremony-gem {
+        padding: 0.5rem 0.65rem;
+        font-size: 1.15rem;
+    }
+
+    .quest-result-crowned-wrap {
+        width: 150px;
+        height: 150px;
+    }
+
+    .quest-result-score strong {
+        font-size: 2.5rem;
+    }
+}
+
+/* Ultra-Small Phones (<= 380px) */
+@media (max-width: 380px) {
+    .quest-avatar-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quest-storyboard-strip,
+    .quest-storyboard-cards,
+    .quest-brand-board {
+        grid-template-columns: 1fr;
+    }
+
+    .quest-topbar .quest-home-link span {
+        display: none;
+    }
+}

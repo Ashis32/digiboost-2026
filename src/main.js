@@ -1178,20 +1178,31 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div class="quick-contact-body">
                     <form class="quick-contact-form" id="quick-contact-form">
-                        <input type="hidden" name="_subject" value="Quick Contact Inquiry from Digiboost Website!">
+                        <input type="hidden" name="_subject" value="New Inquiry from Digiboost Solutions Website!">
                         <input type="hidden" name="_template" value="table">
                         <input type="hidden" name="_captcha" value="false">
-                        <input type="text" name="name" required placeholder="Your Name" aria-label="Your Name">
-                        <input type="text" name="contact" required placeholder="Phone or Email" aria-label="Phone or Email">
-                        <textarea name="message" required placeholder="How can we help you grow?" aria-label="Your Message"></textarea>
+                        <input type="hidden" name="_next" value="">
+                        <input type="text" name="name" required placeholder="Full Name" aria-label="Full Name">
+                        <input type="email" name="email" required placeholder="Email Address" aria-label="Email Address">
+                        <input type="tel" name="phone" required placeholder="Phone No" aria-label="Phone No">
+                        <select name="service" aria-label="Service of Interest">
+                            <option value="general" selected>General Inquiry</option>
+                            <option value="smm-branding">Social Media Marketing &amp; Branding</option>
+                            <option value="lead-gen">Performance Marketing &amp; Lead Generation</option>
+                            <option value="tvc-ads">TV Commercials &amp; Video Production</option>
+                            <option value="influencer-marketing">Influencer Marketing</option>
+                            <option value="seo">SEO Optimization</option>
+                            <option value="ai-video">AI Video Production</option>
+                        </select>
+                        <textarea name="message" required placeholder="Describe your project goals, timelines, or questions..." aria-label="Your Message"></textarea>
                         <button type="submit" class="quick-contact-submit">
-                            Send Message <i class="fas fa-paper-plane"></i>
+                            Submit Inquiry <i class="fas fa-paper-plane"></i>
                         </button>
                     </form>
                     <div class="quick-contact-success" id="quick-contact-success">
                         <i class="fas fa-check-circle"></i>
-                        <h5>Message Sent!</h5>
-                        <p>Thanks for reaching out. Our team will contact you shortly.</p>
+                        <h5>Thank you!</h5>
+                        <p>Your message has been sent successfully. Our digital specialist will get back to you shortly.</p>
                         <button type="button" class="quick-contact-again">Send Another</button>
                     </div>
                 </div>
@@ -1248,6 +1259,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 try {
                     const response = await fetch('https://formsubmit.co/ajax/support@digiboostsolutions.com', {
                         method: 'POST',
+                        headers: {
+                            'Accept': 'application/json'
+                        },
                         body: new FormData(qcForm)
                     });
 
@@ -1258,7 +1272,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         alert('Oops! Could not send right now. Please try again or use WhatsApp.');
                         if (submitBtn) {
                             submitBtn.disabled = false;
-                            submitBtn.innerHTML = 'Send Message <i class="fas fa-paper-plane"></i>';
+                            submitBtn.innerHTML = 'Submit Inquiry <i class="fas fa-paper-plane"></i>';
                         }
                     }
                 } catch (err) {
@@ -1266,7 +1280,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     alert('Connection error. Please check your internet and try again.');
                     if (submitBtn) {
                         submitBtn.disabled = false;
-                        submitBtn.innerHTML = 'Send Message <i class="fas fa-paper-plane"></i>';
+                        submitBtn.innerHTML = 'Submit Inquiry <i class="fas fa-paper-plane"></i>';
                     }
                 }
             });
@@ -1278,7 +1292,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     qcForm.style.display = 'flex';
                     if (submitBtn) {
                         submitBtn.disabled = false;
-                        submitBtn.innerHTML = 'Send Message <i class="fas fa-paper-plane"></i>';
+                        submitBtn.innerHTML = 'Submit Inquiry <i class="fas fa-paper-plane"></i>';
                     }
                 });
             }
