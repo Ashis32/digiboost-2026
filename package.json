@@ -13,6 +13,7 @@
     "vite": "^5.2.0"
   },
   "dependencies": {
+    "firebase": "^13.5.1",
     "three": "^0.160.0"
   }
 }

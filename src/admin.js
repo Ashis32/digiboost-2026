@@ -1,17 +1,17 @@
 import './admin.css';
 import {
-    verifyAdminPassword,
+    signInAdmin,
     isAdminAuthenticated,
-    createAdminSession,
-    clearAdminSession,
+    signOutAdmin,
     getVacancies,
+    seedDefaultVacancies,
     saveVacancy,
-    toggleVacancyStatus,
+    setVacancyActive,
     deleteVacancy,
     getApplications,
     updateApplicationStatus,
     deleteApplication,
-    getCvFile,
+    getCvBlob,
     formatFileSize
 } from './careers-store.js';
 
@@ -42,6 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const loginView = document.getElementById('admin-login-view');
     const dashboardView = document.getElementById('admin-dashboard-view');
     const loginForm = document.getElementById('admin-login-form');
+    const emailInput = document.getElementById('admin-email');
     const passInput = document.getElementById('admin-password');
     const togglePassBtn = document.getElementById('admin-toggle-pass');
     const loginError = document.getElementById('admin-login-error');
@@ -90,8 +91,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let allApplications = [];
     let allVacancies = [];
-    let failedAttempts = 0;
-    let lockoutUntil = 0;
     let toastTimer;
 
     const showToast = (message) => {
@@ -102,6 +101,18 @@ document.addEventListener('DOMContentLoaded', () => {
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
     };
 
+    // Runs a Firebase action and tells the admin if it fails. Resolves to true on success.
+    const attempt = async (action, failureMessage) => {
+        try {
+            await action();
+            return true;
+        } catch (err) {
+            console.error(err);
+            showToast(failureMessage);
+            return false;
+        }
+    };
+
     const showView = (authenticated) => {
         if (loginView) loginView.hidden = authenticated;
         if (dashboardView) dashboardView.hidden = !authenticated;
@@ -109,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
             refreshDashboard();
         } else if (passInput) {
             passInput.value = '';
-            setTimeout(() => passInput.focus(), 50);
+            setTimeout(() => (emailInput.value ? passInput : emailInput).focus(), 50);
         }
     };
 
@@ -130,50 +141,31 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             if (loginError) loginError.hidden = true;
 
-            if (Date.now() < lockoutUntil) {
-                const secs = Math.ceil((lockoutUntil - Date.now()) / 1000);
-                loginError.textContent = `Too many failed attempts. Please wait ${secs}s before trying again.`;
-                loginError.hidden = false;
-                return;
-            }
-
-            const password = passInput.value;
-            if (!password) return;
-
             loginBtn.disabled = true;
             loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
 
-            // Small defer so spinner paints cleanly before 10k SHA-256 rounds
-            await new Promise(r => setTimeout(r, 30));
-
-            const ok = await verifyAdminPassword(password);
-
-            loginBtn.disabled = false;
-            loginBtn.innerHTML = '<i class="fas fa-lock-open"></i> Sign In to Dashboard';
-
-            if (ok) {
-                failedAttempts = 0;
-                createAdminSession();
+            try {
+                await signInAdmin(emailInput.value.trim(), passInput.value);
                 showView(true);
                 showToast('Welcome back, Admin.');
-            } else {
-                failedAttempts += 1;
-                if (failedAttempts >= 5) {
-                    lockoutUntil = Date.now() + 15000;
-                    failedAttempts = 0;
-                    loginError.textContent = 'Too many incorrect attempts. Locked for 15 seconds.';
-                } else {
-                    loginError.textContent = 'Invalid admin password. Please try again.';
-                }
+            } catch (err) {
+                loginError.textContent = err.message;
                 loginError.hidden = false;
                 passInput.select();
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="fas fa-lock-open"></i> Sign In to Dashboard';
             }
         });
     }
 
     if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-            clearAdminSession();
+        logoutBtn.addEventListener('click', async () => {
+            await signOutAdmin();
+            allApplications = [];
+            allVacancies = [];
+            renderApplications();
+            renderVacancies();
             showView(false);
             showToast('Signed out.');
         });
@@ -269,7 +261,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </td>
                     <td>${escapeHtml(app.experience)}</td>
                     <td>
-                        <button type="button" class="admin-cv-btn" data-cv-id="${escapeHtml(app.cvId)}" data-cv-name="${escapeHtml(app.cvName)}">
+                        <button type="button" class="admin-cv-btn" data-cv-app="${escapeHtml(app.id)}">
                             <i class="fas fa-file-arrow-down"></i>
                             <span>${escapeHtml(app.cvName || 'Download CV')}</span>
                             <small>${formatFileSize(app.cvSize)}</small>
@@ -296,15 +288,16 @@ document.addEventListener('DOMContentLoaded', () => {
         // Bind CV download/preview
         appsTbody.querySelectorAll('.admin-cv-btn').forEach(btn => {
             btn.addEventListener('click', async () => {
-                const record = await getCvFile(btn.dataset.cvId);
-                if (!record || !record.blob) {
-                    showToast('CV file not found in local storage.');
-                    return;
-                }
-                const url = URL.createObjectURL(record.blob);
+                const app = allApplications.find(a => a.id === btn.dataset.cvApp);
+                let blob;
+                btn.disabled = true;
+                const ok = await attempt(async () => { blob = await getCvBlob(app); }, 'Could not download this CV. Please try again.');
+                btn.disabled = false;
+                if (!ok) return;
+                const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = record.name || btn.dataset.cvName || 'candidate-cv.pdf';
+                a.download = app.cvName || 'candidate-cv.pdf';
                 document.body.appendChild(a);
                 a.click();
                 a.remove();
@@ -317,9 +310,14 @@ document.addEventListener('DOMContentLoaded', () => {
             sel.addEventListener('change', async () => {
                 const id = sel.dataset.appId;
                 const nextStatus = sel.value;
-                await updateApplicationStatus(id, nextStatus);
+                const app = allApplications.find(a => a.id === id);
+                const ok = await attempt(() => updateApplicationStatus(id, nextStatus), 'Status was not saved. Please try again.');
+                if (!ok) {
+                    sel.value = app.status;
+                    return;
+                }
+                app.status = nextStatus;
                 sel.className = `admin-status-select status-${nextStatus.toLowerCase()}`;
-                allApplications = await getApplications();
                 updateKpis();
                 showToast(`Status updated to ${nextStatus}.`);
             });
@@ -329,8 +327,9 @@ document.addEventListener('DOMContentLoaded', () => {
         appsTbody.querySelectorAll('[data-delete-app]').forEach(btn => {
             btn.addEventListener('click', async () => {
                 if (!confirm('Delete this application and its uploaded CV?')) return;
-                await deleteApplication(btn.dataset.deleteApp);
-                allApplications = await getApplications();
+                const app = allApplications.find(a => a.id === btn.dataset.deleteApp);
+                if (!await attempt(() => deleteApplication(app), 'Application was not deleted. Please try again.')) return;
+                allApplications = allApplications.filter(a => a !== app);
                 updateKpis();
                 renderApplications();
                 showToast('Application deleted.');
@@ -347,7 +346,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             const headers = ['ID', 'Name', 'Email ID', 'Phone Number', 'Position', 'Other Position', 'Vacancy Card', 'Experience', 'CV File', 'Status', 'Submitted At'];
-            const csvEscape = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+            // Text typed by applicants must not run as a formula when opened in Excel or Sheets
+            const csvEscape = (v) => {
+                const text = String(v || '');
+                const safe = /^[=+\-@\t\r]/.test(text) && !/^\+?[\d\s()-]+$/.test(text) ? `'${text}` : text;
+                return `"${safe.replace(/"/g, '""')}"`;
+            };
             const lines = [
                 headers.join(','),
                 ...rows.map(r => [
@@ -356,7 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     r.cvName, r.status, r.submittedAt
                 ].map(csvEscape).join(','))
             ];
-            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF', lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -419,8 +423,9 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             const isEdit = Boolean(vacIdInput.value);
 
-            await saveVacancy({
-                id: vacIdInput.value || undefined,
+            vacSubmitBtn.disabled = true;
+            const ok = await attempt(() => saveVacancy({
+                id: vacIdInput.value,
                 title: vacTitleInput.value.trim(),
                 position: vacPosSelect.value,
                 customPosition: vacPosSelect.value === 'Other' ? vacCustomPosInput.value.trim() : '',
@@ -430,12 +435,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 summary: vacSummaryInput.value.trim(),
                 skills: vacSkillsInput.value,
                 active: vacActiveCheck.checked
-            });
+            }), 'Vacancy was not saved. Please try again.');
+            vacSubmitBtn.disabled = false;
+            if (!ok) return;
 
             resetVacancyForm();
-            allVacancies = await getVacancies();
-            updateKpis();
-            renderVacancies();
+            await refreshDashboard();
             showToast(isEdit ? 'Vacancy card updated.' : 'New vacancy added to Careers page!');
         });
     }
@@ -496,11 +501,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         vacListEl.querySelectorAll('[data-toggle-vac]').forEach(btn => {
             btn.addEventListener('click', async () => {
-                const updated = await toggleVacancyStatus(btn.dataset.toggleVac);
-                allVacancies = await getVacancies();
-                updateKpis();
-                renderVacancies();
-                showToast(updated && updated.active ? 'Vacancy published to Careers page.' : 'Vacancy paused.');
+                const vac = allVacancies.find(v => v.id === btn.dataset.toggleVac);
+                const active = vac.active === false;
+                if (!await attempt(() => setVacancyActive(vac.id, active), 'Vacancy was not updated. Please try again.')) return;
+                await refreshDashboard();
+                showToast(active ? 'Vacancy published to Careers page.' : 'Vacancy paused.');
             });
         });
 
@@ -514,31 +519,35 @@ document.addEventListener('DOMContentLoaded', () => {
         vacListEl.querySelectorAll('[data-delete-vac]').forEach(btn => {
             btn.addEventListener('click', async () => {
                 if (!confirm('Remove this vacancy card from the Careers page?')) return;
-                await deleteVacancy(btn.dataset.deleteVac);
-                allVacancies = await getVacancies();
-                updateKpis();
-                renderVacancies();
+                if (!await attempt(() => deleteVacancy(btn.dataset.deleteVac), 'Vacancy was not removed. Please try again.')) return;
+                await refreshDashboard();
                 showToast('Vacancy removed.');
             });
         });
     };
 
-    const refreshDashboard = async () => {
-        allApplications = await getApplications();
-        allVacancies = await getVacancies();
+    const refreshDashboard = () => attempt(async () => {
+        await seedDefaultVacancies();
+        [allApplications, allVacancies] = await Promise.all([getApplications(), getVacancies()]);
         updateKpis();
         renderApplications();
         renderVacancies();
-    };
+    }, 'Could not load the latest data. Check your connection and reload.');
 
-    // Live-sync when applications arrive from another tab
-    window.addEventListener('storage', (e) => {
-        if (!isAdminAuthenticated()) return;
-        if (e.key === 'digiboost_career_applications_v1' || e.key === 'digiboost_career_vacancies_v1') {
-            refreshDashboard();
-        }
+    // Pick up new applications when the admin returns to this tab
+    document.addEventListener('visibilitychange', async () => {
+        if (document.hidden || dashboardView.hidden) return;
+        await attempt(async () => {
+            if (await isAdminAuthenticated()) await refreshDashboard();
+            else showView(false);
+        }, 'Could not load the latest data. Check your connection and reload.');
     });
 
     // Initial auth check
-    showView(isAdminAuthenticated());
+    isAdminAuthenticated()
+        .catch((err) => {
+            console.error(err);
+            return false;
+        })
+        .then(showView);
 });

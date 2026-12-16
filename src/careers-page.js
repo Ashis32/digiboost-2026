@@ -121,7 +121,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Render active hiring profile cards from store (managed in /admin)
     const renderVacancies = async () => {
-        const vacancies = await getVacancies({ onlyActive: true });
+        let vacancies = [];
+        try {
+            vacancies = await getVacancies({ onlyActive: true });
+        } catch (err) {
+            console.error(err); // Applicants can still use the general form below
+        }
 
         if (openCountEl) {
             openCountEl.textContent = vacancies.length === 1
@@ -132,7 +137,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!vacancies.length) {
             grid.innerHTML = `
                 <div class="careers-empty-vacancies">
-                    <i class="fas fa-sparkles"></i>
+                    <i class="fas fa-wand-magic-sparkles"></i>
                     <h3>Always Open to Great Talent</h3>
                     <p>We don't have a specific role listed right now, but we love meeting creative minds. Submit your CV using the application form below!</p>
                     <a href="#apply-form" class="btn btn-primary">Send General Application</a>
@@ -327,13 +332,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             clearError();
         });
     }
-
-    // Live-sync if admin edits vacancies in another tab
-    window.addEventListener('storage', (e) => {
-        if (e.key === 'digiboost_career_vacancies_v1') {
-            renderVacancies();
-        }
-    });
 
     await renderVacancies();
 

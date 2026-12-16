@@ -1,0 +1,78 @@
+rules_version = '2';
+
+// Digiboost careers + admin panel
+//   vacancies     public can read active cards; admins manage them
+//   applications  public can submit; only admins can read / update / delete
+//   admins/{uid}  who is an admin. Editable only from the Firebase console.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function text(value, maxLength) {
+      return value is string && value.size() <= maxLength;
+    }
+
+    function requiredText(value, maxLength) {
+      return text(value, maxLength) && value.size() > 0;
+    }
+
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    match /settings/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /vacancies/{vacancyId} {
+      allow read: if resource.data.active == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /applications/{appId} {
+      allow read, delete: if isAdmin();
+
+      // Admins can change the review status and nothing else.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['New', 'Shortlisted', 'Interview', 'Rejected'];
+
+      allow create: if validApplication(request.resource.data);
+
+      function validApplication(d) {
+        return d.keys().hasOnly([
+            'name', 'email', 'phone', 'position', 'otherPosition', 'vacancyTitle',
+            'experience', 'cvName', 'cvSize', 'cvType', 'cvParts', 'status', 'submittedAt'])
+          && requiredText(d.name, 120)
+          && requiredText(d.email, 200)
+          && requiredText(d.phone, 40)
+          && d.position in ['SMM', 'Graphic Designer', 'Video Editor', 'Cinematography', 'SEO', 'Other']
+          && text(d.otherPosition, 120)
+          && text(d.vacancyTitle, 200)
+          && requiredText(d.experience, 500)
+          && requiredText(d.cvName, 255)
+          && text(d.cvType, 150)
+          && d.cvSize is int && d.cvSize > 0 && d.cvSize <= 10485760
+          && d.cvParts is int && d.cvParts >= 1 && d.cvParts <= 12
+          && d.status == 'New'
+          && d.submittedAt == request.time;
+      }
+
+      // The CV, split into parts of at most 900 KB. Parts are uploaded first and
+      // locked as soon as the application document itself exists.
+      match /cv/{part} {
+        allow read, delete: if isAdmin();
+        allow create: if part.matches('^(0[0-9]|1[01])$')
+          && request.resource.data.keys().hasOnly(['data'])
+          && request.resource.data.data is bytes
+          && request.resource.data.data.size() <= 900000
+          && !exists(/databases/$(database)/documents/applications/$(appId));
+      }
+    }
+  }
+}
