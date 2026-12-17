@@ -8882,6 +8882,11 @@ svg {
     --cs-accent-2: #00f2fe;
 }
 
+.cs-theme-apollo {
+    --cs-accent: #38bdf8;
+    --cs-accent-2: #00f2fe;
+}
+
 .cs-card-glow {
     position: absolute;
     top: -120px;
@@ -8930,6 +8935,28 @@ svg {
     object-fit: contain;
 }
 
+.cs-logo-emblem {
+    background: linear-gradient(145deg, #062532 0%, #0b3a4b 100%);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    flex-direction: column;
+    gap: 4px;
+    color: #38bdf8;
+    padding: 8px 6px;
+}
+
+.cs-logo-emblem i {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.cs-logo-emblem span {
+    font-family: var(--font-heading);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: #ffffff;
+}
+
 .cs-eyebrow-row {
     display: flex;
     align-items: center;
@@ -8970,6 +8997,10 @@ svg {
     display: grid;
     grid-template-columns: minmax(220px, 0.8fr) 1.4fr;
     gap: 0.9rem;
+}
+
+.cs-meta-grid-2 {
+    grid-template-columns: repeat(2, 1fr);
 }
 
 .cs-meta-grid-4 {
@@ -9084,6 +9115,11 @@ svg {
     border-color: rgba(154, 218, 0, 0.28);
 }
 
+.cs-theme-apollo .cs-outcome-box {
+    background: linear-gradient(145deg, rgba(56, 189, 248, 0.1) 0%, rgba(0, 242, 254, 0.06) 100%);
+    border-color: rgba(56, 189, 248, 0.3);
+}
+
 .cs-approach-lead {
     margin-bottom: 1.15rem !important;
 }
@@ -9092,6 +9128,10 @@ svg {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 0.9rem;
+}
+
+.cs-approach-list-3 {
+    grid-template-columns: 1fr;
 }
 
 .cs-approach-item {
@@ -9186,8 +9226,17 @@ svg {
     }
 
     .cs-meta-grid,
+    .cs-meta-grid-2,
     .cs-meta-grid-4 {
         grid-template-columns: 1fr;
+    }
+
+    .cs-logo-emblem i {
+        font-size: 1.2rem;
+    }
+
+    .cs-logo-emblem span {
+        font-size: 0.56rem;
     }
 
     .cs-approach-list {

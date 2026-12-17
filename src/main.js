@@ -739,8 +739,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const formData = new FormData(contactForm);
             
             try {
-                const response = await fetch('https://formsubmit.co/ajax/support@digiboostsolutions.com', {
+                const response = await fetch('https://formsubmit.co/ajax/digiboostsolutions@gmail.com', {
                     method: 'POST',
+                    headers: {
+                        'Accept': 'application/json'
+                    },
                     body: formData
                 });
                 
@@ -1275,7 +1278,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 try {
-                    const response = await fetch('https://formsubmit.co/ajax/support@digiboostsolutions.com', {
+                    const response = await fetch('https://formsubmit.co/ajax/digiboostsolutions@gmail.com', {
                         method: 'POST',
                         headers: {
                             'Accept': 'application/json'
@@ -1316,6 +1319,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     }
+
+    // 11. Auto-update Footer Copyright Year
+    const currentYear = String(new Date().getFullYear());
+    document.querySelectorAll('.footer-year').forEach((el) => {
+        el.textContent = currentYear;
+    });
 });
 
 window.resetFormState = () => {

@@ -20,11 +20,10 @@ function shuffle(arr) {
 const BEST_SCORE_KEY = 'digiboost-crown-quest-best-score';
 
 const NODE_POSITIONS = [
-    { x: 20, y: 12 },
-    { x: 80, y: 12 },
-    { x: 80, y: 45 },
-    { x: 20, y: 45 },
-    { x: 50, y: 78 },
+    { x: 24, y: 25 },
+    { x: 76, y: 25 },
+    { x: 76, y: 74 },
+    { x: 24, y: 74 },
 ];
 
 export class QuestGame {
@@ -136,9 +135,8 @@ export class QuestGame {
     getDefaultTrialSpeech() {
         const k = this.currentKingdom;
         if (!k) return "My crown awaits in the royal vault! Let's conquer this challenge.";
-        if (k.id === 'smm') return "We need an unforgettable identity to command the digital realm. Let's match the brand elements!";
+        if (k.id === 'smm-influence') return "We need an unforgettable identity and the right creator voice to command the digital realm!";
         if (k.id === 'leadgen') return "A true kingdom thrives on loyal buyers, not random noise. Let's build a qualified pipeline!";
-        if (k.id === 'influencer') return "Real influence comes from genuine trust and passionate communities. Let's find our true allies!";
         if (k.id === 'seo') return "Even the greatest palace is useless if nobody can find it. Let's conquer the search rankings!";
         if (k.id === 'video-ai') return "Every great empire needs a cinematic story powered by AI innovation. Let's produce a masterpiece!";
         return "Lead the way, ruler! Each puzzle brings us closer to the Digiboost Crown.";
@@ -241,7 +239,7 @@ export class QuestGame {
                 </a>
                 <div class="quest-topbar-center">
                     ${avatarBadge}
-                    <div class="quest-gem-track" title="Five Royal Gems Progress (${this.state.kingdoms.filter(k => k.completed).length}/${this.state.kingdoms.length})">${gems}</div>
+                    <div class="quest-gem-track" title="Four Royal Gems Progress (${this.state.kingdoms.filter(k => k.completed).length}/${this.state.kingdoms.length})">${gems}</div>
                 </div>
                 <div class="quest-topbar-right">
                     <button class="quest-sound-btn" id="quest-sound-toggle" aria-label="Toggle Sound" title="Sound Effects">
@@ -297,8 +295,8 @@ export class QuestGame {
                 <h1 class="quest-title">The Digiboost <span class="quest-gold">Crown Quest</span></h1>
                 <p class="quest-tagline">"Every great brand needs a ruler."</p>
                 <p class="quest-desc">
-                    Master five digital marketing realms. Complete quick strategic challenges,
-                    collect all five royal gems, and forge the legendary Digiboost Crown.
+                    Master four digital marketing realms. Complete quick strategic challenges,
+                    collect all four royal gems, and forge the legendary Digiboost Crown.
                 </p>
                 ${best > 0 ? `<div class="quest-best-badge"><i class="fa-solid fa-trophy"></i> Best Score: <strong>${best} pts</strong></div>` : ''}
                 <button class="quest-btn quest-btn-primary quest-btn-glow" id="quest-begin">
@@ -330,7 +328,7 @@ export class QuestGame {
                 <span class="quest-eyebrow">Royal Initiation</span>
                 <h2 class="quest-h2">Choose Your Ruler</h2>
                 <p class="quest-desc">
-                    Your crown was lost across five realms. Choose your monarch to recover all five royal gems and forge the Digiboost Crown!
+                    Your crown was lost across four realms. Choose your monarch to recover all four royal gems and forge the Digiboost Crown!
                 </p>
                 <div class="quest-avatar-grid">
                     <button class="quest-avatar-card ${this.state.avatar === 'king' ? 'selected' : ''}" data-avatar="king">
@@ -411,7 +409,7 @@ export class QuestGame {
                 ${this.topBar()}
                 <div class="quest-map-header">
                     <span class="quest-eyebrow">The Grand Realm &bull; ${completedCount} / ${totalGems} Royal Gems</span>
-                    <h2 class="quest-h2">The Five Kingdoms of Digital Growth</h2>
+                    <h2 class="quest-h2">The Four Kingdoms of Digital Growth</h2>
                     <div class="quest-map-quest-status">
                         <div class="quest-status-avatar">
                             <img src="${this.getAvatarSearchingImg()}" alt="${this.state.avatar}" />
@@ -1469,7 +1467,7 @@ export class QuestGame {
                     </div>
                     <div class="quest-complete-speech">
                         <strong>${this.state.avatar === 'queen' ? 'The Queen' : 'The King'}:</strong>
-                        <span>"${k.gem} recovered (${completedCount} of ${totalGems})! ${allGemsRecovered ? 'All five royal gems are in our grasp — let us forge the Digiboost Crown!' : `Only ${remainingGems} more royal ${remainingGems === 1 ? 'gem remains' : 'gems remain'} to complete the crown.`}"</span>
+                        <span>"${k.gem} recovered (${completedCount} of ${totalGems})! ${allGemsRecovered ? 'All four royal gems are in our grasp — let us forge the Digiboost Crown!' : `Only ${remainingGems} more royal ${remainingGems === 1 ? 'gem remains' : 'gems remain'} to complete the crown.`}"</span>
                     </div>
                 </div>
                 <span class="quest-eyebrow">Royal Gem ${completedCount} of ${totalGems}</span>
@@ -1520,7 +1518,7 @@ export class QuestGame {
 
         this.root.innerHTML = `
             <section class="quest-screen quest-ceremony">
-                <span class="quest-eyebrow">Coronation Ceremony &bull; All Five Royal Gems Restored</span>
+                <span class="quest-eyebrow">Coronation Ceremony &bull; All Four Royal Gems Restored</span>
                 <div class="quest-ceremony-gems">${gemsHtml}</div>
                 
                 <div class="quest-coronation-showcase">
@@ -1537,7 +1535,7 @@ export class QuestGame {
                     </div>
                 </div>
 
-                <h1 class="quest-title quest-gold">YOU HAVE MASTERED<br>THE FIVE REALMS OF DIGITAL GROWTH</h1>
+                <h1 class="quest-title quest-gold">YOU HAVE MASTERED<br>THE FOUR REALMS OF DIGITAL GROWTH</h1>
                 <p class="quest-desc">Your legendary Digiboost Crown is complete.</p>
                 <button class="quest-btn quest-btn-gold quest-btn-glow" id="quest-see-result">
                     Claim Your Royal Title & Score <i class="fa-solid fa-arrow-right"></i>
@@ -1562,7 +1560,7 @@ export class QuestGame {
             this.state.kingdoms[0]
         );
 
-        const shareText = `I just collected all five royal gems across the five realms of digital marketing, earned the royal title "${bestKingdom.playerTitle}", and forged the Digiboost Crown with ${this.state.score} points! 👑 Can you rule your digital kingdom?`;
+        const shareText = `I just collected all four royal gems across the four realms of digital marketing, earned the royal title "${bestKingdom.playerTitle}", and forged the Digiboost Crown with ${this.state.score} points! 👑 Can you rule your digital kingdom?`;
         const shareUrl = window.location.href;
 
         this.root.innerHTML = `
@@ -1581,7 +1579,7 @@ export class QuestGame {
                         <span>points</span>
                     </div>
                     <p class="quest-result-proclamation">
-                        You recovered all five royal gems across every digital growth realm, restored the Digiboost Crown, and proved your leadership.
+                        You recovered all four royal gems across every digital growth realm, restored the Digiboost Crown, and proved your leadership.
                     </p>
                     <div class="quest-result-gem-row">
                         ${this.state.kingdoms.map(k => `<i class="fa-solid fa-gem" style="color:${k.gemColor};" title="${k.gem}"></i>`).join('')}

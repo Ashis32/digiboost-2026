@@ -1,6 +1,7 @@
-// Data model for The Digiboost Crown Quest (Streamlined 5-Realm Edition).
-// 5 Kingdoms representing agency services (6 fast interactive trials total),
-// merging TVC Ad Videos + AI Video Production into the finale realm: Video & AI Production.
+// Data model for The Digiboost Crown Quest (Streamlined 4-Realm Edition).
+// 4 Kingdoms representing agency services (1 fast interactive trial per realm — 4 trials total),
+// merging SMM & Branding + Influencer Marketing into Stage 1 (Social, Branding & Influence)
+// and TVC Ad Videos + AI Video Production into Stage 4 (Video & AI Production).
 
 export const FAST_SOLVE_MS = 25000; // under 25 seconds = fast-completion bonus
 
@@ -13,25 +14,25 @@ export const SCORING = {
 
 export const KINGDOMS = [
     {
-        id: 'smm',
-        name: 'SMM & Branding',
-        title: 'The Kingdom of Identity',
+        id: 'smm-influence',
+        name: 'Social, Branding & Influence',
+        title: 'The Kingdom of Brand & Influence',
         icon: 'fa-solid fa-bullhorn',
-        gem: 'Brand Gem',
+        gem: 'Brand Influence Gem',
         gemColor: '#00f2fe',
-        playerTitle: 'Brand Builder',
-        message: 'Need a brand people remember? Digiboost builds brands that stand out.',
+        playerTitle: 'Brand & Trend Ruler',
+        message: 'Need a brand people remember and trust? Digiboost builds iconic brands and matches them with the right voices.',
         puzzles: [
             {
                 key: 'build-the-brand',
-                name: 'Build the Brand',
+                name: 'Build Brand & Influence',
                 type: 'brand-board',
-                prompt: 'Place the matching element into each slot of the Brand Identity Board (Tap or Drag).',
+                prompt: 'Place the winning branding and creator element into each slot (Tap or Drag).',
                 slots: [
                     { id: 'slot-logo', category: 'logo', label: 'Logo Mark', icon: 'fa-solid fa-crown' },
                     { id: 'slot-color', category: 'color', label: 'Color Palette', icon: 'fa-solid fa-palette' },
-                    { id: 'slot-font', category: 'font', label: 'Typeface', icon: 'fa-solid fa-font' },
                     { id: 'slot-tagline', category: 'tagline', label: 'Tagline', icon: 'fa-solid fa-quote-left' },
+                    { id: 'slot-creator', category: 'creator', label: 'Creator Voice', icon: 'fa-solid fa-hashtag' },
                 ],
                 chips: [
                     {
@@ -67,22 +68,6 @@ export const KINGDOMS = [
                         hint: 'Unbalanced overwhelming hues'
                     },
                     {
-                        id: 'font-1',
-                        category: 'font',
-                        label: 'Clean Modern Sans',
-                        fontFamily: "'Outfit', sans-serif",
-                        correct: true,
-                        hint: 'Geometric, crisp and authoritative'
-                    },
-                    {
-                        id: 'font-2',
-                        category: 'font',
-                        label: 'Messy Script',
-                        fontFamily: "'Sacramento', cursive",
-                        correct: false,
-                        hint: 'Hard to read at body scale'
-                    },
-                    {
                         id: 'tagline-1',
                         category: 'tagline',
                         label: '"Impossible to Ignore"',
@@ -95,6 +80,22 @@ export const KINGDOMS = [
                         label: '"We Do Marketing Stuff"',
                         correct: false,
                         hint: 'Vague and forgettable'
+                    },
+                    {
+                        id: 'creator-1',
+                        category: 'creator',
+                        label: 'Trusted Niche Creator',
+                        badge: '⭐ Niche Creator',
+                        correct: true,
+                        hint: 'Authentic audience trust and high engagement'
+                    },
+                    {
+                        id: 'creator-2',
+                        category: 'creator',
+                        label: 'Fake-Follower Bot Page',
+                        badge: '🤖 Bot Account',
+                        correct: false,
+                        hint: 'Zero real audience trust'
                     },
                 ],
             },
@@ -123,34 +124,6 @@ export const KINGDOMS = [
                     { id: 'p4', intent: 'high', text: '"Added enterprise tier to cart, ready to pay"', badge: 'Checkout Ready', tip: 'Commercial lead captured! (+100 pts)' },
                     { id: 'p5', intent: 'low', text: 'Bot traffic from overseas proxy click farm', badge: 'Bot Traffic', tip: 'Click fraud prevented! (-20 pts)' },
                     { id: 'p6', intent: 'high', text: '"Booked a 30-min strategy session call"', badge: 'High Urgency', tip: 'Sales call booked! (+100 pts)' },
-                ],
-            },
-        ],
-    },
-    {
-        id: 'influencer',
-        name: 'Influencer Marketing',
-        title: 'The Kingdom of Influence',
-        icon: 'fa-solid fa-hashtag',
-        gem: 'Influence Gem',
-        gemColor: '#ff8fd6',
-        playerTitle: 'Trend Maker',
-        message: "Your audience is already listening. Let's find the right voice.",
-        puzzles: [
-            {
-                key: 'match-the-audience',
-                name: 'Match the Audience',
-                type: 'match-pairs',
-                prompt: 'Match each creator with the target audience they authentically influence (Tap or Drag).',
-                left: [
-                    { id: 'creator-fashion', label: 'Streetwear Stylist', icon: 'fa-solid fa-shirt' },
-                    { id: 'creator-gaming', label: 'Pro Esports Streamer', icon: 'fa-solid fa-gamepad' },
-                    { id: 'creator-food', label: 'Artisan Foodie Vlogger', icon: 'fa-solid fa-utensils' },
-                ],
-                right: [
-                    { id: 'aud-gaming', label: 'Competitive Gamers & Techies', matches: 'creator-gaming', icon: 'fa-solid fa-headset' },
-                    { id: 'aud-food', label: 'Foodies & Home Chefs', matches: 'creator-food', icon: 'fa-solid fa-bowl-food' },
-                    { id: 'aud-fashion', label: 'Sneakerheads & Fashionistas', matches: 'creator-fashion', icon: 'fa-solid fa-vest-patches' },
                 ],
             },
         ],
@@ -228,50 +201,10 @@ export const KINGDOMS = [
         message: "Have a story worth watching? Let's turn it into a next-gen commercial powered by cinema and AI.",
         puzzles: [
             {
-                key: 'build-the-story',
-                name: 'Build the Story',
-                type: 'storyboard',
-                prompt: 'Arrange the four cinematic storyboard frames in the proven commercial order: Problem → Discovery → Solution → Result.',
-                frames: [
-                    {
-                        id: 'problem',
-                        step: 1,
-                        name: 'Problem',
-                        icon: 'fa-solid fa-triangle-exclamation',
-                        desc: 'Customer struggles with outdated, invisible marketing.',
-                        visual: '🌧️ Frustrated brand owner with falling sales chart',
-                    },
-                    {
-                        id: 'discovery',
-                        step: 2,
-                        name: 'Discovery',
-                        icon: 'fa-solid fa-lightbulb',
-                        desc: 'Customer discovers Digiboost’s cinematic growth system.',
-                        visual: '✨ Golden lightbulb turns on, revealing high-impact blueprint',
-                    },
-                    {
-                        id: 'solution',
-                        step: 3,
-                        name: 'Solution',
-                        icon: 'fa-solid fa-wand-magic-sparkles',
-                        desc: 'Launches stunning 3D commercial & AI-powered video ad push.',
-                        visual: '🎬 Cinema camera rolling dynamic 3D commercial',
-                    },
-                    {
-                        id: 'result',
-                        step: 4,
-                        name: 'Result',
-                        icon: 'fa-solid fa-trophy',
-                        desc: 'Brand doubles revenue, capturing industry dominance.',
-                        visual: '👑 Smiling founder wearing crown with 5x revenue trophy',
-                    },
-                ],
-            },
-            {
                 key: 'prompt-the-story',
-                name: 'Prompt the AI Video',
+                name: 'Prompt the AI Commercial',
                 type: 'ai-prompt-studio',
-                prompt: 'Engineer your AI commercial prompt by selecting one element from each category.',
+                prompt: 'Direct your TVC & AI commercial by selecting one element from each category.',
                 categories: [
                     {
                         key: 'subject',
