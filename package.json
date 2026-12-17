@@ -1,7 +1,7 @@
 {
   "name": "digiboost-3d",
   "version": "1.0.0",
-  "description": "Redesigned DigiBoost Solutions website with a premium 3D aesthetic inspired by Mads Matters.",
+  "description": "Redesigned Digiboost Solutions website with a premium 3D aesthetic inspired by Mads Matters.",
   "type": "module",
   "scripts": {
     "dev": "vite --host",

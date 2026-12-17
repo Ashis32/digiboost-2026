@@ -141,7 +141,7 @@ export class QuestGame {
         if (k.id === 'influencer') return "Real influence comes from genuine trust and passionate communities. Let's find our true allies!";
         if (k.id === 'seo') return "Even the greatest palace is useless if nobody can find it. Let's conquer the search rankings!";
         if (k.id === 'video-ai') return "Every great empire needs a cinematic story powered by AI innovation. Let's produce a masterpiece!";
-        return "Lead the way, ruler! Each puzzle brings us closer to the DigiBoost Crown.";
+        return "Lead the way, ruler! Each puzzle brings us closer to the Digiboost Crown.";
     }
 
     registerMistake(flashTarget, customMsg = null) {
@@ -236,8 +236,8 @@ export class QuestGame {
 
         return `
             <div class="quest-topbar">
-                <a href="../" class="quest-home-link" aria-label="Back to DigiBoost Solutions">
-                    <i class="fa-solid fa-arrow-left"></i> <span>DigiBoost</span>
+                <a href="../" class="quest-home-link" aria-label="Back to Digiboost Solutions">
+                    <i class="fa-solid fa-arrow-left"></i> <span>Digiboost</span>
                 </a>
                 <div class="quest-topbar-center">
                     ${avatarBadge}
@@ -290,15 +290,15 @@ export class QuestGame {
         this.root.innerHTML = `
             <section class="quest-screen quest-landing">
                 <a href="../" class="quest-home-link quest-home-link--floating">
-                    <i class="fa-solid fa-arrow-left"></i> DigiBoost Solutions
+                    <i class="fa-solid fa-arrow-left"></i> Digiboost Solutions
                 </a>
                 <div class="quest-badge-crown"><i class="fa-solid fa-crown"></i></div>
                 <span class="quest-eyebrow">Interactive Marketing Experience</span>
-                <h1 class="quest-title">The DigiBoost <span class="quest-gold">Crown Quest</span></h1>
+                <h1 class="quest-title">The Digiboost <span class="quest-gold">Crown Quest</span></h1>
                 <p class="quest-tagline">"Every great brand needs a ruler."</p>
                 <p class="quest-desc">
                     Master five digital marketing realms. Complete quick strategic challenges,
-                    collect all five royal gems, and forge the legendary DigiBoost Crown.
+                    collect all five royal gems, and forge the legendary Digiboost Crown.
                 </p>
                 ${best > 0 ? `<div class="quest-best-badge"><i class="fa-solid fa-trophy"></i> Best Score: <strong>${best} pts</strong></div>` : ''}
                 <button class="quest-btn quest-btn-primary quest-btn-glow" id="quest-begin">
@@ -325,12 +325,12 @@ export class QuestGame {
         this.root.innerHTML = `
             <section class="quest-screen quest-avatar">
                 <a href="../" class="quest-home-link quest-home-link--floating">
-                    <i class="fa-solid fa-arrow-left"></i> DigiBoost Solutions
+                    <i class="fa-solid fa-arrow-left"></i> Digiboost Solutions
                 </a>
                 <span class="quest-eyebrow">Royal Initiation</span>
                 <h2 class="quest-h2">Choose Your Ruler</h2>
                 <p class="quest-desc">
-                    Your crown was lost across five realms. Choose your monarch to recover all five royal gems and forge the DigiBoost Crown!
+                    Your crown was lost across five realms. Choose your monarch to recover all five royal gems and forge the Digiboost Crown!
                 </p>
                 <div class="quest-avatar-grid">
                     <button class="quest-avatar-card ${this.state.avatar === 'king' ? 'selected' : ''}" data-avatar="king">
@@ -420,7 +420,7 @@ export class QuestGame {
                         <div class="quest-status-speech">
                             <strong>${this.state.avatar === 'queen' ? 'The Queen' : 'The King'}:</strong>
                             <span>"${allDone
-                                ? `All ${totalGems} royal gems recovered! Tap below to assemble the DigiBoost Crown!`
+                                ? `All ${totalGems} royal gems recovered! Tap below to assemble the Digiboost Crown!`
                                 : `Searching for my lost crown... We've recovered ${completedCount} of ${totalGems} royal gems! Onward!`}"</span>
                         </div>
                     </div>
@@ -441,7 +441,7 @@ export class QuestGame {
                 <div class="quest-map-footer">
                     ${allDone ? `
                         <button class="quest-btn quest-btn-gold quest-btn-glow" id="quest-goto-ceremony">
-                            Assemble the DigiBoost Crown <i class="fa-solid fa-crown"></i>
+                            Assemble the Digiboost Crown <i class="fa-solid fa-crown"></i>
                         </button>
                     ` : `
                         <div class="quest-map-hint">
@@ -1294,7 +1294,7 @@ export class QuestGame {
                 <div class="quest-ai-terminal">
                     <div class="terminal-bar">
                         <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
-                        <span class="terminal-title">DigiBoost Neural Video Engine</span>
+                        <span class="terminal-title">Digiboost Neural Video Engine</span>
                     </div>
                     <div class="terminal-code" id="quest-prompt-terminal">
                         // Choose subject, style, voice and scene below to compile prompt...
@@ -1355,7 +1355,7 @@ export class QuestGame {
                     <span class="success">✓ VIDEO GENERATED SUCCESSFULLY</span><br>
                     <strong>Resolution:</strong> 4K UHD &bull; 60fps &bull; HDR<br>
                     <strong>Style:</strong> ${selections.style}<br>
-                    <strong>Narration:</strong> Synthesized by DigiBoost AI Studio
+                    <strong>Narration:</strong> Synthesized by Digiboost AI Studio
                 `;
                 this.showToast('🎬 AI Commercial Generated! The final Cinema AI Gem is yours.', 'success');
                 this.registerSuccess(1200);
@@ -1469,7 +1469,7 @@ export class QuestGame {
                     </div>
                     <div class="quest-complete-speech">
                         <strong>${this.state.avatar === 'queen' ? 'The Queen' : 'The King'}:</strong>
-                        <span>"${k.gem} recovered (${completedCount} of ${totalGems})! ${allGemsRecovered ? 'All five royal gems are in our grasp — let us forge the DigiBoost Crown!' : `Only ${remainingGems} more royal ${remainingGems === 1 ? 'gem remains' : 'gems remain'} to complete the crown.`}"</span>
+                        <span>"${k.gem} recovered (${completedCount} of ${totalGems})! ${allGemsRecovered ? 'All five royal gems are in our grasp — let us forge the Digiboost Crown!' : `Only ${remainingGems} more royal ${remainingGems === 1 ? 'gem remains' : 'gems remain'} to complete the crown.`}"</span>
                     </div>
                 </div>
                 <span class="quest-eyebrow">Royal Gem ${completedCount} of ${totalGems}</span>
@@ -1478,7 +1478,7 @@ export class QuestGame {
                     You have mastered <strong>${k.name}</strong> (${k.title}).
                 </p>
                 <div class="quest-marketing-card">
-                    <div class="marketing-badge"><i class="${k.icon}"></i> DigiBoost Capability</div>
+                    <div class="marketing-badge"><i class="${k.icon}"></i> Digiboost Capability</div>
                     <p class="marketing-quote">"${k.message}"</p>
                 </div>
                 <button class="quest-btn quest-btn-primary quest-btn-glow" id="quest-continue-quest">
@@ -1538,7 +1538,7 @@ export class QuestGame {
                 </div>
 
                 <h1 class="quest-title quest-gold">YOU HAVE MASTERED<br>THE FIVE REALMS OF DIGITAL GROWTH</h1>
-                <p class="quest-desc">Your legendary DigiBoost Crown is complete.</p>
+                <p class="quest-desc">Your legendary Digiboost Crown is complete.</p>
                 <button class="quest-btn quest-btn-gold quest-btn-glow" id="quest-see-result">
                     Claim Your Royal Title & Score <i class="fa-solid fa-arrow-right"></i>
                 </button>
@@ -1562,7 +1562,7 @@ export class QuestGame {
             this.state.kingdoms[0]
         );
 
-        const shareText = `I just collected all five royal gems across the five realms of digital marketing, earned the royal title "${bestKingdom.playerTitle}", and forged the DigiBoost Crown with ${this.state.score} points! 👑 Can you rule your digital kingdom?`;
+        const shareText = `I just collected all five royal gems across the five realms of digital marketing, earned the royal title "${bestKingdom.playerTitle}", and forged the Digiboost Crown with ${this.state.score} points! 👑 Can you rule your digital kingdom?`;
         const shareUrl = window.location.href;
 
         this.root.innerHTML = `
@@ -1581,7 +1581,7 @@ export class QuestGame {
                         <span>points</span>
                     </div>
                     <p class="quest-result-proclamation">
-                        You recovered all five royal gems across every digital growth realm, restored the DigiBoost Crown, and proved your leadership.
+                        You recovered all five royal gems across every digital growth realm, restored the Digiboost Crown, and proved your leadership.
                     </p>
                     <div class="quest-result-gem-row">
                         ${this.state.kingdoms.map(k => `<i class="fa-solid fa-gem" style="color:${k.gemColor};" title="${k.gem}"></i>`).join('')}
@@ -1600,7 +1600,7 @@ export class QuestGame {
                 <div class="quest-final-cta">
                     <span class="quest-eyebrow quest-gold-border">Next Step for Your Brand</span>
                     <h3>Ready to Build Your Kingdom?</h3>
-                    <p>Don't just visit the agency website. Turn attention into customers and rule your digital kingdom with DigiBoost.</p>
+                    <p>Don't just visit the agency website. Turn attention into customers and rule your digital kingdom with Digiboost.</p>
                     <a href="../contact/" class="quest-btn quest-btn-gold quest-btn-glow">
                         Get a Free Strategy Session <i class="fa-solid fa-crown"></i>
                     </a>
@@ -1613,7 +1613,7 @@ export class QuestGame {
             if (navigator.share) {
                 try {
                     await navigator.share({
-                        title: 'The DigiBoost Crown Quest',
+                        title: 'The Digiboost Crown Quest',
                         text: shareText,
                         url: shareUrl,
                     });

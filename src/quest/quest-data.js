@@ -1,4 +1,4 @@
-// Data model for The DigiBoost Crown Quest (Streamlined 5-Realm Edition).
+// Data model for The Digiboost Crown Quest (Streamlined 5-Realm Edition).
 // 5 Kingdoms representing agency services (6 fast interactive trials total),
 // merging TVC Ad Videos + AI Video Production into the finale realm: Video & AI Production.
 
@@ -20,7 +20,7 @@ export const KINGDOMS = [
         gem: 'Brand Gem',
         gemColor: '#00f2fe',
         playerTitle: 'Brand Builder',
-        message: 'Need a brand people remember? DigiBoost builds brands that stand out.',
+        message: 'Need a brand people remember? Digiboost builds brands that stand out.',
         puzzles: [
             {
                 key: 'build-the-brand',
@@ -246,7 +246,7 @@ export const KINGDOMS = [
                         step: 2,
                         name: 'Discovery',
                         icon: 'fa-solid fa-lightbulb',
-                        desc: 'Customer discovers DigiBoost’s cinematic growth system.',
+                        desc: 'Customer discovers Digiboost’s cinematic growth system.',
                         visual: '✨ Golden lightbulb turns on, revealing high-impact blueprint',
                     },
                     {

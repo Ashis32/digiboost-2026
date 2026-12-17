@@ -1,4 +1,4 @@
-// Web Audio API Synthesizer for The DigiBoost Crown Quest
+// Web Audio API Synthesizer for The Digiboost Crown Quest
 // Zero external audio files required — guaranteed instant, zero-latency, 100% reliable audio.
 
 class AudioManager {
